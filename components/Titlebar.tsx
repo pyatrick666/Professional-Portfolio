@@ -14,7 +14,7 @@ const Titlebar = ({ onOpenCommandPalette }: TitlebarProps) => {
 
   return (
     <section className={styles.titlebar}>
-      <img src={assetPath('/logos/vscode_icon.svg')} alt="VSCode Icon" width="15" height="15" className={styles.icon} />
+      <img src={assetPath('/logo.svg')} alt="Pratik Poudel PP logo" width="15" height="15" className={styles.icon} />
       <div className={styles.items}>
         <p>File</p><p>Edit</p>
         <p onClick={handleViewClick} className={styles.menuItem} title="Open Command Palette (Ctrl+Shift+P)">View</p>
