@@ -12,7 +12,7 @@ export default function HomePage() {
           <div className={styles.header}>
             <div className={styles.profilePhotoFrame}>
               <img
-                src="https://raw.githubusercontent.com/pyatrick666/ePortfolio/main/profile.jpg"
+                src="/profile.jpg"
                 alt="Pratik Poudel, software developer and Information Technology student"
                 className={styles.profilePhoto}
                 width={160}
@@ -22,7 +22,7 @@ export default function HomePage() {
                   const image = event.currentTarget;
                   if (image.dataset.fallback !== 'used') {
                     image.dataset.fallback = 'used';
-                    image.src = 'https://github.com/pyatrick666.png';
+                    image.src = '/profile.jpg';
                   }
                 }}
               />
