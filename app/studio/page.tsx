@@ -29,7 +29,7 @@ export default function StudioPage() {
   const [milestoneTitle, setMilestoneTitle] = useState('');
   const [milestoneDescription, setMilestoneDescription] = useState('');
   const [milestoneCategory, setMilestoneCategory] = useState('Project');
-  const [milestoneDate, setMilestoneDate] = useState(new Date().toISOString().slice(0,10));
+  const [milestoneDate, setMilestoneDate] = useState(() => { const date = new Date(); return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,10); });
   const [milestoneEvidence, setMilestoneEvidence] = useState('');
   const [notice, setNotice] = useState('');
   const [projectTitle, setProjectTitle] = useState('');
@@ -285,7 +285,7 @@ export default function StudioPage() {
         <p className={styles.hint}>Upload project screenshots, diagrams or short demo clips. Images and videos are limited to 25 MB each.</p>
         <form onSubmit={uploadMedia} className={styles.form}>
           <label>Attach to project<select value={mediaProjectId} onChange={e=>setMediaProjectId(e.target.value)} required><option value="">Choose a project</option>{projects.map(project=><option key={project.id} value={project.id}>{project.title}</option>)}</select></label>
-          <label>Choose media file<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onChange={e=>setMediaFile(e.target.files?.[0] ?? null)} required /></label>
+          <label>Choose media file<input key={`media-file-${mediaFile?.name ?? 'empty'}`} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onChange={e=>setMediaFile(e.target.files?.[0] ?? null)} required /></label>
           <label>Alternative text / caption<input value={mediaAlt} onChange={e=>setMediaAlt(e.target.value)} maxLength={180} placeholder="Describe what this screenshot shows" /></label>
           <button disabled={busy || !mediaFile || !mediaProjectId}>{busy ? 'Uploading…' : 'Upload media'} <VscArrowRight /></button>
         </form>
