@@ -12,7 +12,7 @@ type SkillRow = { id: string; name: string; category: string; status: string; pu
 type MessageRow = { id: string; name: string; email: string; opportunity: string | null; message: string; status: string; created_at: string };
 type MediaRow = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
 type AboutSetting = { name: string; role: string; location: string; githubUrl: string; contactUrl: string; intro: string[]; education: { period: string; qualification: string; institution: string; note?: string }[]; skills: { category: string; items: string[] }[]; focus: string };
-type ContactSetting = { title: string; subtitle: string; email: string; opportunityTitle: string; opportunityDescription: string; socials: { social: string; link: string; href: string }[] };
+type ContactSetting = { title: string; subtitle: string; email: string; opportunityTitle: string; opportunityDescription: string; socials: { social: string; link: string; href: string }[]; formLabels: Record<string,string>; opportunityOptions: {value:string;label:string}[]; submitLabel: string; privacyNote: string; successMessage: string };
 
 export default function StudioPage() {
   const router = useRouter();
@@ -59,6 +59,11 @@ export default function StudioPage() {
   const [contactOpportunityTitle, setContactOpportunityTitle] = useState('Have an opportunity?');
   const [contactOpportunityDescription, setContactOpportunityDescription] = useState('');
   const [contactSocials, setContactSocials] = useState('');
+  const [contactFormLabels, setContactFormLabels] = useState('');
+  const [contactOpportunityOptions, setContactOpportunityOptions] = useState('');
+  const [contactSubmitLabel, setContactSubmitLabel] = useState('Send message securely');
+  const [contactPrivacyNote, setContactPrivacyNote] = useState('');
+  const [contactSuccessMessage, setContactSuccessMessage] = useState('');
 
   const loadData = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
@@ -103,6 +108,12 @@ export default function StudioPage() {
       setContactOpportunityTitle(contact.opportunityTitle ?? 'Have an opportunity?');
       setContactOpportunityDescription(contact.opportunityDescription ?? 'Hiring, offering an internship, building a team, or planning a project? Send a short introduction and I’ll get back to you.');
       setContactSocials((contact.socials ?? []).map(item => [item.social, item.link, item.href].join(' | ')).join('\n'));
+      const labels = contact.formLabels ?? {};
+      setContactFormLabels(Object.entries(labels).map(([key, value]) => [key, value].join(' | ')).join('\n'));
+      setContactOpportunityOptions((contact.opportunityOptions ?? []).map(item => [item.value, item.label].join(' | ')).join('\n'));
+      setContactSubmitLabel(contact.submitLabel ?? 'Send message securely');
+      setContactPrivacyNote(contact.privacyNote ?? 'Your message is stored privately and can only be reviewed by the portfolio administrator.');
+      setContactSuccessMessage(contact.successMessage ?? 'Message received. Thank you for reaching out — I’ll get back to you.');
     }
     if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
     setLoading(false);
@@ -148,13 +159,22 @@ export default function StudioPage() {
       const [social = '', link = '', href = ''] = line.split('|').map(part => part.trim());
       return { social, link, href };
     }).filter(item => item.social && item.link && item.href);
+    const formLabels = Object.fromEntries(contactFormLabels.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+      const [key = '', label = ''] = line.split('|').map(part => part.trim());
+      return [key, label];
+    }).filter(([key, label]) => key && label));
+    const opportunityOptions = contactOpportunityOptions.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+      const [value = '', label = ''] = line.split('|').map(part => part.trim());
+      return { value, label };
+    }).filter(item => item.value && item.label);
     const value: ContactSetting = {
       title: contactTitle.trim(),
       subtitle: contactSubtitle.trim(),
       email: contactEmail.trim(),
       opportunityTitle: contactOpportunityTitle.trim(),
       opportunityDescription: contactOpportunityDescription.trim(),
-      socials,
+      socials, formLabels, opportunityOptions,
+      submitLabel: contactSubmitLabel.trim(), privacyNote: contactPrivacyNote.trim(), successMessage: contactSuccessMessage.trim(),
     };
     setBusy(true); setNotice('');
     const { error } = await supabase.from('site_settings').upsert({ key: 'contact_page', value, is_public: true, updated_at: new Date().toISOString() }, { onConflict: 'key' });
@@ -338,6 +358,12 @@ export default function StudioPage() {
             <label>Opportunity form description<textarea value={contactOpportunityDescription} onChange={e=>setContactOpportunityDescription(e.target.value)} rows={3} required/></label>
             <label>Social links<textarea value={contactSocials} onChange={e=>setContactSocials(e.target.value)} rows={9} required placeholder="platform | displayed name | full URL (one per line)"/></label>
             <p className={styles.hint}>Example: github | pyatrick666 | https://github.com/pyatrick666</p>
+            <label>Form labels and placeholders<textarea value={contactFormLabels} onChange={e=>setContactFormLabels(e.target.value)} rows={10} required placeholder="fieldKey | displayed text (one per line)"/></label>
+            <p className={styles.hint}>Keys: name, email, phone, organization, opportunity, message, namePlaceholder, emailPlaceholder, phonePlaceholder, organizationPlaceholder, messagePlaceholder.</p>
+            <label>Opportunity choices<textarea value={contactOpportunityOptions} onChange={e=>setContactOpportunityOptions(e.target.value)} rows={5} required placeholder="stored value | displayed option (one per line)"/></label>
+            <label>Submit button text<input value={contactSubmitLabel} onChange={e=>setContactSubmitLabel(e.target.value)} required/></label>
+            <label>Privacy note<textarea value={contactPrivacyNote} onChange={e=>setContactPrivacyNote(e.target.value)} rows={2} required/></label>
+            <label>Success message<textarea value={contactSuccessMessage} onChange={e=>setContactSuccessMessage(e.target.value)} rows={2} required/></label>
             <button disabled={busy}>Save Contact page <VscArrowRight /></button>
           </form>
         </article>
