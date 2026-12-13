@@ -8,7 +8,6 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/StudioPage.module.css';
 
 type ProjectRow = { id: string; title: string; slug: string; status: string; summary: string; description: string; repository_url: string | null; demo_url: string | null; featured: boolean };
-type SkillRow = { id: string; name: string; category: string; status: string; published: boolean };
 type MessageStatus = 'new' | 'reviewing' | 'replied' | 'archived';
 type MessageRow = { id: string; name: string; email: string; phone: string | null; organization: string | null; opportunity: string | null; message: string; status: MessageStatus; created_at: string };
 type MediaRow = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
@@ -19,7 +18,6 @@ export default function StudioPage() {
   const [authorized, setAuthorized] = useState(false);
   const [email, setEmail] = useState('');
   const [projects, setProjects] = useState<ProjectRow[]>([]);
-  const [skills, setSkills] = useState<SkillRow[]>([]);
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [media, setMedia] = useState<MediaRow[]>([]);
   const [mediaProjectId, setMediaProjectId] = useState('');
@@ -38,11 +36,6 @@ export default function StudioPage() {
   const [editDescription, setEditDescription] = useState('');
   const [editRepository, setEditRepository] = useState('');
   const [editDemo, setEditDemo] = useState('');
-  const [skillName, setSkillName] = useState('');
-  const [skillCategory, setSkillCategory] = useState('Development');
-  const [editingSkillId, setEditingSkillId] = useState('');
-  const [editSkillName, setEditSkillName] = useState('');
-  const [editSkillCategory, setEditSkillCategory] = useState('Development');
   const [busy, setBusy] = useState(false);
   const [messageQuery, setMessageQuery] = useState('');
   const [messageFilter, setMessageFilter] = useState('all');
@@ -57,15 +50,13 @@ export default function StudioPage() {
     const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
-    const [projectResult, skillResult, messageResult, mediaResult] = await Promise.all([
+    const [projectResult, messageResult, mediaResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,description,repository_url,demo_url,featured').order('created_at', { ascending: false }).limit(12),
-      supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
       supabase.from('contact_messages').select('id,name,email,phone,organization,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(100),
       supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
     ]);
-    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
+    if (projectResult.error || messageResult.error || mediaResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
     setProjects(projectResult.data ?? []);
-    setSkills(skillResult.data ?? []);
     setMessages(messageResult.data ?? []);
     setMedia(mediaResult.data ?? []);
     if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
@@ -86,18 +77,6 @@ export default function StudioPage() {
     if (error) { setNotice(error.message.includes('projects_slug_format') ? 'Use a lowercase URL slug with hyphens only.' : error.message); return; }
     setProjectTitle(''); setProjectSlug(''); setProjectSummary(''); setProjectRepository(''); setProjectDemo(''); setNotice('Draft project created.'); await loadData();
   };
-
-  const addSkill = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    setBusy(true); setNotice('');
-    const { error } = await supabase.from('skills').insert({ name: skillName.trim(), category: skillCategory, status: 'developing', description: '', published: false });
-    setBusy(false);
-    if (error) { setNotice(error.message); return; }
-    setSkillName(''); setNotice('Skill added as an unpublished draft.'); await loadData();
-  };
-
 
   const beginProjectEdit = (project: ProjectRow) => {
     setEditingProjectId(project.id); setEditTitle(project.title); setEditSlug(project.slug);
@@ -125,44 +104,6 @@ export default function StudioPage() {
     if (!supabase) return;
     const { error } = await supabase.from('projects').update(patch).eq('id', id);
     setNotice(error ? 'Unable to update this project.' : 'Project updated.');
-    if (!error) await loadData();
-  };
-
-  const beginSkillEdit = (skill: SkillRow) => {
-    setEditingSkillId(skill.id);
-    setEditSkillName(skill.name);
-    setEditSkillCategory(skill.category);
-  };
-
-  const saveSkillEdit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase || !editingSkillId) return;
-    setBusy(true); setNotice('');
-    const { error } = await supabase.from('skills').update({
-      name: editSkillName.trim(), category: editSkillCategory,
-    }).eq('id', editingSkillId);
-    setBusy(false);
-    if (error) { setNotice(error.message); return; }
-    setEditingSkillId('');
-    setNotice('Skill details updated.');
-    await loadData();
-  };
-
-  const updateSkill = async (id: string, patch: Partial<Pick<SkillRow, 'status' | 'published'>>) => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const { error } = await supabase.from('skills').update(patch).eq('id', id);
-    setNotice(error ? 'Unable to update this skill.' : 'Skill updated.');
-    if (!error) await loadData();
-  };
-
-  const deleteSkill = async (id: string) => {
-    if (!window.confirm('Delete this skill record? This cannot be undone.')) return;
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const { error } = await supabase.from('skills').delete().eq('id', id);
-    setNotice(error ? 'Unable to delete this skill. It may be linked to a project.' : 'Skill deleted.');
     if (!error) await loadData();
   };
 
@@ -238,7 +179,7 @@ export default function StudioPage() {
     <main className={styles.studioPage}>
       <header className={styles.studioHeader}><div><h1>Admin portal</h1><p className={styles.subtle}>{email}</p></div><div className={styles.headerActions}><Link href="/" className={styles.siteLink}>View site <VscArrowRight /></Link><button className={styles.refresh} onClick={()=>{setLoading(true);void loadData();}}><VscRefresh /> Refresh</button><button className={styles.logout} onClick={signOut}><VscSignOut /> Sign out</button></div></header>
       <nav className={styles.studioNav} aria-label="Admin sections">
-<a href="#projects">Projects</a><a href="#media">Media</a><a href="#skills">Skills</a><a href="#inbox">Messages</a>
+<a href="#projects">Projects</a><a href="#media">Media</a><a href="#inbox">Messages</a>
       </nav>
       {notice && <p className={styles.notice} role="status">{notice}</p>}
       <section className={styles.adminGrid} id="projects">
@@ -251,15 +192,6 @@ export default function StudioPage() {
             <label>Repository URL<input type="url" value={projectRepository} onChange={e=>setProjectRepository(e.target.value)} placeholder="https://github.com/username/repository"/></label>
             <label>Live demo URL<input type="url" value={projectDemo} onChange={e=>setProjectDemo(e.target.value)} placeholder="https://your-project.example"/></label>
             <button disabled={busy}>Save draft <VscArrowRight /></button>
-          </form>
-        </article>
-        <article className={styles.panel}>
-          <div className={styles.panelHead}><h2>New skill</h2><span>UNPUBLISHED</span></div>
-          <form onSubmit={addSkill} className={styles.form}>
-            <label>Skill name<input value={skillName} onChange={e=>setSkillName(e.target.value)} required maxLength={80}/></label>
-            <label>Category<select value={skillCategory} onChange={e=>setSkillCategory(e.target.value)}><option>Development</option><option>AI & Machine Learning</option><option>Networking & Security</option><option>DevOps & Cloud</option><option>Databases</option><option>Design</option></select></label>
-            
-            <button disabled={busy}>Add skill <VscArrowRight /></button>
           </form>
         </article>
       </section>
@@ -291,17 +223,6 @@ export default function StudioPage() {
         </form>
         {media.length===0?<p className={styles.empty}>No project media uploaded yet.</p>:<div className={styles.rows}>{media.map(item=><div className={styles.manageRow} key={item.id}><div className={styles.manageInfo}><strong>{projects.find(project=>project.id===item.project_id)?.title ?? 'Project'}</strong><small>{item.media_type.toUpperCase()} · {item.alt_text}</small></div><div className={styles.manageActions}><button onClick={()=>void deleteMedia(item)}>Delete media</button></div></div>)}</div>}
       </section>
-      <section className={styles.panel} id="skills">
-        <div className={styles.panelHead}><h2>Manage skills</h2><span>{skills.length} RECORDS</span></div>
-        {editingSkillId && <form onSubmit={saveSkillEdit} className={styles.form}>
-          <div className={styles.panelHead}><h3>Edit skill</h3><button type="button" onClick={()=>setEditingSkillId('')}>Cancel</button></div>
-          <label>Skill name<input value={editSkillName} onChange={e=>setEditSkillName(e.target.value)} required maxLength={80}/></label>
-          <label>Category<select value={editSkillCategory} onChange={e=>setEditSkillCategory(e.target.value)}><option>Development</option><option>AI & Machine Learning</option><option>Networking & Security</option><option>DevOps & Cloud</option><option>Databases</option><option>Design</option><option>Languages</option><option>Tools</option></select></label>
-          <button disabled={busy}>Save skill changes <VscArrowRight /></button>
-        </form>}
-        {skills.length===0?<p className={styles.empty}>No skills added yet.</p>:<div className={styles.rows}>{skills.map(skill=><div className={styles.manageRow} key={skill.id}><div className={styles.manageInfo}><strong>{skill.name}</strong><small>{skill.category}</small></div><div className={styles.manageActions}><button onClick={()=>beginSkillEdit(skill)}>Edit</button><select aria-label={`Evidence status for ${skill.name}`} value={skill.status} onChange={e=>void updateSkill(skill.id,{status:e.target.value})}><option value="demonstrated">Demonstrated</option><option value="developing">Developing</option><option value="planned">Planned</option></select><button onClick={()=>void updateSkill(skill.id,{published:!skill.published})}>{skill.published?'Hide':'Publish'}</button><button onClick={()=>void deleteSkill(skill.id)}>Delete</button></div></div>)}</div>}
-      </section>
-
       <section className={styles.panel} id="inbox">
         <div className={styles.panelHead}><h2>Private messages</h2><div className={styles.panelTools}><span>{messages.length} messages</span><button type="button" onClick={downloadMessagesCsv} disabled={!messages.length}>Export CSV</button></div></div>
         <div className={styles.inboxFilters}><input value={messageQuery} onChange={event=>setMessageQuery(event.target.value)} placeholder="Search name, email or message…" aria-label="Search enquiries"/><select value={messageFilter} onChange={event=>setMessageFilter(event.target.value)} aria-label="Filter enquiries"><option value="all">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="replied">Replied</option><option value="archived">Archived</option></select></div>
