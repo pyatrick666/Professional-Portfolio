@@ -28,13 +28,11 @@ const fallbackProjects = [
 type PublicProject = { id: string; title: string; summary: string; repository_url: string | null; demo_url: string | null };
 type PublicSkill = { id: string; name: string; category: string; status: string };
 type PublicMedia = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
-type PublicMilestone = { id: string; title: string; description: string; category: string; occurred_at: string; evidence_url: string | null };
 
 export default function HomePage() {
   const [publishedProjects, setPublishedProjects] = useState<PublicProject[]>([]);
   const [publishedSkills, setPublishedSkills] = useState<PublicSkill[]>([]);
   const [publishedMedia, setPublishedMedia] = useState<PublicMedia[]>([]);
-  const [publishedMilestones, setPublishedMilestones] = useState<PublicMilestone[]>([]);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -44,13 +42,11 @@ export default function HomePage() {
       supabase.from('projects').select('id,title,summary,repository_url,demo_url').eq('status', 'published').order('featured', { ascending: false }).order('sort_order').limit(12),
       supabase.from('skills').select('id,name,category,status').eq('published', true).order('category').order('sort_order').limit(60),
       supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text,projects!inner(status)').eq('projects.status', 'published').order('sort_order').limit(40),
-      supabase.from('milestones').select('id,title,description,category,occurred_at,evidence_url').eq('published', true).order('occurred_at', { ascending: false }).limit(12),
-    ]).then(([projectResult, skillResult, mediaResult, milestoneResult]) => {
+    ]).then(([projectResult, skillResult, mediaResult]) => {
       if (!active) return;
       if (!projectResult.error && projectResult.data) setPublishedProjects(projectResult.data);
       if (!skillResult.error && skillResult.data) setPublishedSkills(skillResult.data);
       if (!mediaResult.error && mediaResult.data) setPublishedMedia(mediaResult.data as PublicMedia[]);
-      if (!milestoneResult.error && milestoneResult.data) setPublishedMilestones(milestoneResult.data);
     });
     return () => { active = false; };
   }, []);
