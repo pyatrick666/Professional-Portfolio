@@ -72,9 +72,9 @@ export default function StudioPage() {
     setMedia(mediaResult.data ?? []);
     if (aboutResult.data?.value) {
       const about = aboutResult.data.value as AboutSetting;
-      setAboutIntro((about.intro ?? []).join('\\n\\n'));
-      setAboutEducation((about.education ?? []).map(item => [item.period, item.qualification, item.institution, item.note ?? ''].join(' | ')).join('\\n'));
-      setAboutSkills((about.skills ?? []).map(group => `${group.category} | ${group.items.join(', ')}`).join('\\n'));
+      setAboutIntro((about.intro ?? []).join('\n\n'));
+      setAboutEducation((about.education ?? []).map(item => [item.period, item.qualification, item.institution, item.note ?? ''].join(' | ')).join('\n'));
+      setAboutSkills((about.skills ?? []).map(group => `${group.category} | ${group.items.join(', ')}`).join('\n'));
       setAboutFocus(about.focus ?? '');
     }
     if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
@@ -89,16 +89,16 @@ export default function StudioPage() {
     event.preventDefault();
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
-    const education = aboutEducation.split('\\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const education = aboutEducation.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
       const [period = '', qualification = '', institution = '', note = ''] = line.split('|').map(part => part.trim());
       return { period, qualification, institution, note };
     });
-    const skills = aboutSkills.split('\\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const skills = aboutSkills.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
       const [category = '', items = ''] = line.split('|');
       return { category: category.trim(), items: items.split(',').map(item => item.trim()).filter(Boolean) };
     });
     const value: AboutSetting = {
-      intro: aboutIntro.split('\\n\\n').map(item => item.trim()).filter(Boolean),
+      intro: aboutIntro.split('\n\n').map(item => item.trim()).filter(Boolean),
       education,
       skills,
       focus: aboutFocus.trim(),
