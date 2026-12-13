@@ -10,6 +10,7 @@ import styles from '@/styles/StudioPage.module.css';
 type ProjectRow = { id: string; title: string; slug: string; status: string; summary: string; featured: boolean };
 type SkillRow = { id: string; name: string; category: string; status: string; published: boolean };
 type MessageRow = { id: string; name: string; email: string; opportunity: string | null; message: string; status: string; created_at: string };
+type MediaRow = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
 
 export default function StudioPage() {
   const router = useRouter();
@@ -19,6 +20,10 @@ export default function StudioPage() {
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [skills, setSkills] = useState<SkillRow[]>([]);
   const [messages, setMessages] = useState<MessageRow[]>([]);
+  const [media, setMedia] = useState<MediaRow[]>([]);
+  const [mediaProjectId, setMediaProjectId] = useState('');
+  const [mediaAlt, setMediaAlt] = useState('');
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [notice, setNotice] = useState('');
   const [projectTitle, setProjectTitle] = useState('');
   const [projectSlug, setProjectSlug] = useState('');
@@ -39,15 +44,18 @@ export default function StudioPage() {
     const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
-    const [projectResult, skillResult, messageResult] = await Promise.all([
+    const [projectResult, skillResult, messageResult, mediaResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
       supabase.from('contact_messages').select('id,name,email,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(20),
+      supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
     ]);
-    if (projectResult.error || skillResult.error || messageResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
+    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
     setProjects(projectResult.data ?? []);
     setSkills(skillResult.data ?? []);
     setMessages(messageResult.data ?? []);
+    setMedia(mediaResult.data ?? []);
+    if (!mediaProjectId && projectResult.data?.[0]) setMediaProjectId(projectResult.data[0].id);
     setLoading(false);
   }, [router]);
 
@@ -108,6 +116,40 @@ export default function StudioPage() {
     if (!error) await loadData();
   };
 
+
+  const uploadMedia = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !mediaFile || !mediaProjectId) return;
+    const isVideo = mediaFile.type.startsWith('video/');
+    const allowed = ['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'];
+    if (!allowed.includes(mediaFile.type)) { setNotice('Use JPG, PNG, WebP, GIF, MP4 or WebM files.'); return; }
+    if (mediaFile.size > 25 * 1024 * 1024) { setNotice('The maximum file size is 25 MB.'); return; }
+    setBusy(true); setNotice('');
+    const extension = mediaFile.name.split('.').pop()?.toLowerCase() || (isVideo ? 'mp4' : 'jpg');
+    const path = `${mediaProjectId}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from('portfolio-media').upload(path, mediaFile, { contentType: mediaFile.type, upsert: false });
+    if (uploadError) { setBusy(false); setNotice(uploadError.message); return; }
+    const { error: rowError } = await supabase.from('project_media').insert({ project_id: mediaProjectId, storage_path: path, media_type: isVideo ? 'video' : 'image', alt_text: mediaAlt.trim() || mediaFile.name });
+    if (rowError) {
+      await supabase.storage.from('portfolio-media').remove([path]);
+      setBusy(false); setNotice(rowError.message); return;
+    }
+    setMediaFile(null); setMediaAlt(''); setBusy(false); setNotice('Media uploaded and linked to the project.');
+    await loadData();
+  };
+
+  const deleteMedia = async (item: MediaRow) => {
+    if (!window.confirm('Delete this project media file?')) return;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const { error: rowError } = await supabase.from('project_media').delete().eq('id', item.id);
+    if (rowError) { setNotice('Unable to remove the media record.'); return; }
+    const { error: fileError } = await supabase.storage.from('portfolio-media').remove([item.storage_path]);
+    setNotice(fileError ? 'Media record removed, but the stored file could not be deleted.' : 'Media deleted.');
+    await loadData();
+  };
+
   const signOut = async () => {
     const supabase = getSupabaseBrowserClient();
     if (supabase) await supabase.auth.signOut();
@@ -152,6 +194,18 @@ export default function StudioPage() {
         <div className={styles.panelHead}><h2>Project publishing</h2><span>{projects.length} RECORDS</span></div>
         <p className={styles.hint}>Only publish a project when its description, repository/demo links and evidence are ready.</p>
         {projects.length===0?<p className={styles.empty}>No project records yet. Create a draft above.</p>:<div className={styles.rows}>{projects.map(project=><div className={styles.manageRow} key={project.id}><div className={styles.manageInfo}><strong>{project.title}</strong><small>/{project.slug} · {project.summary}</small></div><div className={styles.manageActions}><span className={styles.status}>{project.status}</span><button onClick={()=>void updateProject(project.id,{status:project.status==='published'?'draft':'published'})}>{project.status==='published'?'Unpublish':'Publish'}</button><button onClick={()=>void updateProject(project.id,{featured:!project.featured})}>{project.featured?'Unfeature':'Feature'}</button><button onClick={()=>void updateProject(project.id,{status:'archived'})}>Archive</button></div></div>)}</div>}
+      </section>
+
+      <section className={styles.panel}>
+        <div className={styles.panelHead}><h2>Project media library</h2><span>{media.length} FILES</span></div>
+        <p className={styles.hint}>Upload project screenshots, diagrams or short demo clips. Images and videos are limited to 25 MB each.</p>
+        <form onSubmit={uploadMedia} className={styles.form}>
+          <label>Attach to project<select value={mediaProjectId} onChange={e=>setMediaProjectId(e.target.value)} required><option value="">Choose a project</option>{projects.map(project=><option key={project.id} value={project.id}>{project.title}</option>)}</select></label>
+          <label>Choose media file<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onChange={e=>setMediaFile(e.target.files?.[0] ?? null)} required /></label>
+          <label>Alternative text / caption<input value={mediaAlt} onChange={e=>setMediaAlt(e.target.value)} maxLength={180} placeholder="Describe what this screenshot shows" /></label>
+          <button disabled={busy || !mediaFile || !mediaProjectId}>{busy ? 'Uploading…' : 'Upload media'} <VscArrowRight /></button>
+        </form>
+        {media.length===0?<p className={styles.empty}>No project media uploaded yet.</p>:<div className={styles.rows}>{media.map(item=><div className={styles.manageRow} key={item.id}><div className={styles.manageInfo}><strong>{projects.find(project=>project.id===item.project_id)?.title ?? 'Project'}</strong><small>{item.media_type.toUpperCase()} · {item.alt_text}</small></div><div className={styles.manageActions}><button onClick={()=>void deleteMedia(item)}>Delete media</button></div></div>)}</div>}
       </section>
       <section className={styles.panel}>
         <div className={styles.panelHead}><h2>Skill library</h2><span>{skills.length} RECORDS</span></div>
