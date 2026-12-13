@@ -127,6 +127,9 @@ jobs:
         run: npx --yes sharp-cli -i public/social-preview.svg -o public/social-preview.png
 
       - name: Build static Next.js site
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://drsetjcseofzsrjfjlut.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_fHoloXsDassF3-NEPsEkTQ_TtIY3L8K
         run: npm run build
 
       - name: Setup GitHub Pages
