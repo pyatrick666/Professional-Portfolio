@@ -102,7 +102,7 @@ export default function StudioPage() {
       setContactEmail(contact.email ?? 'pyatrick666@gmail.com');
       setContactOpportunityTitle(contact.opportunityTitle ?? 'Have an opportunity?');
       setContactOpportunityDescription(contact.opportunityDescription ?? 'Hiring, offering an internship, building a team, or planning a project? Send a short introduction and I’ll get back to you.');
-      setContactSocials((contact.socials ?? []).map(item => [item.social, item.link, item.href].join(' | ')).join('\\n'));
+      setContactSocials((contact.socials ?? []).map(item => [item.social, item.link, item.href].join(' | ')).join('\n'));
     }
     if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
     setLoading(false);
@@ -144,7 +144,7 @@ export default function StudioPage() {
     event.preventDefault();
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
-    const socials = contactSocials.split('\\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const socials = contactSocials.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
       const [social = '', link = '', href = ''] = line.split('|').map(part => part.trim());
       return { social, link, href };
     }).filter(item => item.social && item.link && item.href);
