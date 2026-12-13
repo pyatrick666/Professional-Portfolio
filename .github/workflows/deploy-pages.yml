@@ -34,6 +34,12 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Lint source
+        run: npm run lint
+
+      - name: Type-check TypeScript
+        run: npm run typecheck
+
       - name: Fetch GitHub profile and repository data
         env:
           GH_TOKEN: ${{ github.token }}

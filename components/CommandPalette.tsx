@@ -182,6 +182,8 @@ const CommandPalette = ({ isOpen, onClose, onToggleTerminal, isTerminalOpen }: C
   }, [isOpen]);
 
   useEffect(() => {
+    // Reset keyboard selection when the filtered command list changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedIndex(0);
   }, [searchQuery, showThemePicker]);
 

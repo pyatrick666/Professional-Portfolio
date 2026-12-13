@@ -14,6 +14,8 @@ const SettingsPage = () => {
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'github-dark';
+    // Hydrate the persisted browser preference after client mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setActiveTheme(savedTheme);
     setIsLoaded(true);
   }, []);

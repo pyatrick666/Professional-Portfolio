@@ -29,8 +29,14 @@ export default function StudioPage() {
   const [milestoneTitle, setMilestoneTitle] = useState('');
   const [milestoneDescription, setMilestoneDescription] = useState('');
   const [milestoneCategory, setMilestoneCategory] = useState('Project');
-  const [milestoneDate, setMilestoneDate] = useState(new Date().toISOString().slice(0,10));
+  const [milestoneDate, setMilestoneDate] = useState(() => { const date = new Date(); return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,10); });
   const [milestoneEvidence, setMilestoneEvidence] = useState('');
+  const [editingMilestoneId, setEditingMilestoneId] = useState('');
+  const [editMilestoneTitle, setEditMilestoneTitle] = useState('');
+  const [editMilestoneDescription, setEditMilestoneDescription] = useState('');
+  const [editMilestoneCategory, setEditMilestoneCategory] = useState('Project');
+  const [editMilestoneDate, setEditMilestoneDate] = useState('');
+  const [editMilestoneEvidence, setEditMilestoneEvidence] = useState('');
   const [notice, setNotice] = useState('');
   const [projectTitle, setProjectTitle] = useState('');
   const [projectSlug, setProjectSlug] = useState('');
@@ -75,6 +81,8 @@ export default function StudioPage() {
     setLoading(false);
   }, [router]);
 
+  // Initial authenticated data loading is an external async synchronization.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void loadData(); }, [loadData]);
 
   const addProject = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -206,6 +214,27 @@ export default function StudioPage() {
     await loadData();
   };
 
+  const beginMilestoneEdit = (item: MilestoneRow) => {
+    setEditingMilestoneId(item.id); setEditMilestoneTitle(item.title);
+    setEditMilestoneDescription(item.description); setEditMilestoneCategory(item.category);
+    setEditMilestoneDate(item.occurred_at); setEditMilestoneEvidence(item.evidence_url ?? '');
+  };
+
+  const saveMilestoneEdit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !editingMilestoneId) return;
+    setBusy(true); setNotice('');
+    const { error } = await supabase.from('milestones').update({
+      title: editMilestoneTitle.trim(), description: editMilestoneDescription.trim(),
+      category: editMilestoneCategory, occurred_at: editMilestoneDate,
+      evidence_url: editMilestoneEvidence.trim() || null,
+    }).eq('id', editingMilestoneId);
+    setBusy(false);
+    if (error) { setNotice(error.message); return; }
+    setEditingMilestoneId(''); setNotice('Milestone details saved.'); await loadData();
+  };
+
   const updateMilestone = async (id: string, published: boolean) => {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
@@ -285,7 +314,7 @@ export default function StudioPage() {
         <p className={styles.hint}>Upload project screenshots, diagrams or short demo clips. Images and videos are limited to 25 MB each.</p>
         <form onSubmit={uploadMedia} className={styles.form}>
           <label>Attach to project<select value={mediaProjectId} onChange={e=>setMediaProjectId(e.target.value)} required><option value="">Choose a project</option>{projects.map(project=><option key={project.id} value={project.id}>{project.title}</option>)}</select></label>
-          <label>Choose media file<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onChange={e=>setMediaFile(e.target.files?.[0] ?? null)} required /></label>
+          <label>Choose media file<input key={`media-file-${mediaFile?.name ?? 'empty'}`} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onChange={e=>setMediaFile(e.target.files?.[0] ?? null)} required /></label>
           <label>Alternative text / caption<input value={mediaAlt} onChange={e=>setMediaAlt(e.target.value)} maxLength={180} placeholder="Describe what this screenshot shows" /></label>
           <button disabled={busy || !mediaFile || !mediaProjectId}>{busy ? 'Uploading…' : 'Upload media'} <VscArrowRight /></button>
         </form>
@@ -307,7 +336,16 @@ export default function StudioPage() {
           <label>Evidence URL<input type="url" value={milestoneEvidence} onChange={e=>setMilestoneEvidence(e.target.value)} placeholder="https://…"/></label>
           <button disabled={busy}>Save milestone <VscArrowRight /></button>
         </form>
-        {milestones.length===0?<p className={styles.empty}>No milestones added yet.</p>:<div className={styles.rows}>{milestones.map(item=><div className={styles.manageRow} key={item.id}><div className={styles.manageInfo}><strong>{item.title}</strong><small>{item.category} · {item.occurred_at} · {item.description}</small></div><div className={styles.manageActions}><span className={styles.status}>{item.published?'PUBLISHED':'DRAFT'}</span><button onClick={()=>void updateMilestone(item.id,!item.published)}>{item.published?'Unpublish':'Publish'}</button><button onClick={()=>void deleteMilestone(item.id)}>Delete</button></div></div>)}</div>}
+        {editingMilestoneId && <form onSubmit={saveMilestoneEdit} className={styles.form}>
+          <div className={styles.panelHead}><h3>Edit milestone</h3><button type="button" onClick={()=>setEditingMilestoneId('')}>Cancel</button></div>
+          <label>Title<input value={editMilestoneTitle} onChange={e=>setEditMilestoneTitle(e.target.value)} required maxLength={120}/></label>
+          <label>Description<textarea value={editMilestoneDescription} onChange={e=>setEditMilestoneDescription(e.target.value)} maxLength={500}/></label>
+          <label>Category<select value={editMilestoneCategory} onChange={e=>setEditMilestoneCategory(e.target.value)}><option>Project</option><option>Education</option><option>Certification</option><option>Release</option><option>Experience</option></select></label>
+          <label>Date<input type="date" value={editMilestoneDate} onChange={e=>setEditMilestoneDate(e.target.value)} required/></label>
+          <label>Evidence URL<input type="url" value={editMilestoneEvidence} onChange={e=>setEditMilestoneEvidence(e.target.value)} placeholder="https://…"/></label>
+          <button disabled={busy}>Save milestone changes <VscArrowRight /></button>
+        </form>}
+        {milestones.length===0?<p className={styles.empty}>No milestones added yet.</p>:<div className={styles.rows}>{milestones.map(item=><div className={styles.manageRow} key={item.id}><div className={styles.manageInfo}><strong>{item.title}</strong><small>{item.category} · {item.occurred_at} · {item.description}</small></div><div className={styles.manageActions}><span className={styles.status}>{item.published?'PUBLISHED':'DRAFT'}</span><button onClick={()=>beginMilestoneEdit(item)}>Edit</button><button onClick={()=>void updateMilestone(item.id,!item.published)}>{item.published?'Unpublish':'Publish'}</button><button onClick={()=>void deleteMilestone(item.id)}>Delete</button></div></div>)}</div>}
       </section>
       <section className={styles.panel}>
         <div className={styles.panelHead}><h2>Contact inbox</h2><span>PRIVATE MESSAGES</span></div>

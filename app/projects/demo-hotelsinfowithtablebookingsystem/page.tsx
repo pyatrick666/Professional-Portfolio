@@ -106,7 +106,7 @@ export default function HotelBookingCaseStudy() {
               <p>
                 A story section presents the venue description and supporting highlights such as
                 Google rating, review count, menu-item count and the number of operating days
-                returned by the site's settings.
+                returned by the site&apos;s settings.
               </p>
             </div>
             <div className={styles.feature}>
@@ -154,7 +154,7 @@ export default function HotelBookingCaseStudy() {
             <li><strong>Choose a date.</strong> A calendar disables dates in the past and days marked as closed in the configured weekly hours.</li>
             <li><strong>Choose a time.</strong> Available-looking time choices are generated in 30-minute increments from the configured opening time, stopping one hour before closing.</li>
             <li><strong>Set the party size.</strong> The guest can select between 1 and 20 guests in the current form.</li>
-            <li><strong>Enter contact details.</strong> The form requires the guest's name and telephone number.</li>
+            <li><strong>Enter contact details.</strong> The form requires the guest&apos;s name and telephone number.</li>
             <li><strong>Add a note if needed.</strong> An optional short note lets the guest share additional context with the venue.</li>
             <li><strong>Submit a request.</strong> The application writes a pending booking record to the bookings table and displays a request acknowledgement when the database accepts it.</li>
             <li><strong>Confirm with the guest.</strong> The interface tells the guest that the venue will call to confirm; a successful submission is not itself a confirmed table.</li>
@@ -193,14 +193,14 @@ export default function HotelBookingCaseStudy() {
             <div className={styles.feature}>
               <h3>Opening hours and venue information</h3>
               <p>
-                Edit each day's opening and closing times, mark a day closed, update the contact
+                Edit each day&apos;s opening and closing times, mark a day closed, update the contact
                 phone number and edit the venue story displayed on the public page.
               </p>
             </div>
             <div className={styles.feature}>
               <h3>Owner account</h3>
               <p>
-                The account area supports updating the owner's username and email, and changing
+                The account area supports updating the owner&apos;s username and email, and changing
                 the password. Email changes require confirmation through the account email flow.
               </p>
             </div>
@@ -234,7 +234,7 @@ export default function HotelBookingCaseStudy() {
             <li><strong>menu_items:</strong> menu category, dish name, description, price and sort order.</li>
             <li><strong>bookings:</strong> guest name, phone, booking date, requested time, guest count, note, status and creation timestamp.</li>
             <li><strong>user_roles:</strong> owner/admin role assignments used to authorize dashboard operations.</li>
-            <li><strong>profiles:</strong> the signed-in account's editable username and profile timestamp.</li>
+            <li><strong>profiles:</strong> the signed-in account&apos;s editable username and profile timestamp.</li>
             <li><strong>guest_reviews:</strong> a separate local review table with reviewer name, 1–5 rating, review body and timestamp. The current public reviews presentation is driven by Google Places; this local table is present in the database schema but is not the primary displayed review source.</li>
           </ul>
           <p style={{ marginTop: 14 }}>
@@ -242,7 +242,7 @@ export default function HotelBookingCaseStudy() {
             Row Level Security allows public visitors to read the public site settings and menu
             and submit a pending booking request, while owner-only policies protect booking
             records and management actions. The owner role is checked through the authenticated
-            user's role record; a public username alias is not a substitute for password
+            user&apos;s role record; a public username alias is not a substitute for password
             authentication.
           </p>
         </section>
@@ -256,7 +256,7 @@ export default function HotelBookingCaseStudy() {
             JavaScript client. The application does not use MySQL or SQL Server for this project.
             The checked-in database change history is stored as SQL migration files in
             <strong> drizzle/migrations</strong>; Drizzle Kit is included as migration tooling.
-            The application accesses the data through Supabase's PostgREST client rather than
+            The application accesses the data through Supabase&apos;s PostgREST client rather than
             using Drizzle ORM as its day-to-day query layer.
           </p>
           <p style={{ marginTop: 14 }}>
@@ -321,7 +321,7 @@ export default function HotelBookingCaseStudy() {
             bookings whose date is earlier than the current date in the Asia/Kathmandu time zone.
             Check constraints also validate the booking time format, guest count, name, phone,
             note length and allowed status values. These checks protect the database even if a
-            client bypasses the form's normal validation.
+            client bypasses the form&apos;s normal validation.
           </p>
         </section>
 
@@ -330,7 +330,7 @@ export default function HotelBookingCaseStudy() {
           <p>
             Sign-in is handled by Supabase Auth using username-to-login-email mapping in the
             owner form and Supabase email/password authentication underneath. The dashboard
-            checks the signed-in user's role through the PostgreSQL <strong>has_role</strong>
+            checks the signed-in user&apos;s role through the PostgreSQL <strong>has_role</strong>
             function before rendering owner controls. The role model is an enum with admin and
             user values, and role records are associated with the authenticated Supabase user ID.
           </p>
@@ -339,7 +339,7 @@ export default function HotelBookingCaseStudy() {
             <li><strong>Public booking requests:</strong> anonymous and authenticated visitors may insert a booking only when its initial status is pending. Public clients are not granted booking read, update or delete permissions.</li>
             <li><strong>Owner booking access:</strong> authenticated administrators can read bookings, update their status and delete records. These operations are additionally guarded by RLS policies.</li>
             <li><strong>Owner content access:</strong> menu changes and site-settings updates require the admin role; public visitors receive read-only access to these records.</li>
-            <li><strong>Profile isolation:</strong> profile read, insert and update policies compare the row id with auth.uid(), keeping each account's profile scoped to itself.</li>
+            <li><strong>Profile isolation:</strong> profile read, insert and update policies compare the row id with auth.uid(), keeping each account&apos;s profile scoped to itself.</li>
             <li><strong>Server credentials:</strong> a separate server-only Supabase admin client reads the service-role key from the server environment. Its code comments explicitly warn that this key bypasses RLS and must never be exposed to browser code.</li>
           </ul>
           <p style={{ marginTop: 14 }}>
@@ -387,7 +387,7 @@ export default function HotelBookingCaseStudy() {
         <section className={styles.section}>
           <h2>Google Places and external data</h2>
           <p>
-            The site requests the venue's Google Place details, including formatted address,
+            The site requests the venue&apos;s Google Place details, including formatted address,
             rating, review count, Google Maps link, available review excerpts and photo references.
             The server caches the returned place data for up to one hour to reduce repeated
             external requests. The gallery requests up to six available photos.

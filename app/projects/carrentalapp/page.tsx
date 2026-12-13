@@ -52,7 +52,7 @@ export default function CarRentalAppCaseStudy() {
         <section className={styles.section}>
           <h2><VscCheck size={19} /> Implemented workflow</h2>
           <div className={styles.featureGrid}>
-            <div className={styles.feature}><h3>Welcome and login screens</h3><p>Windows Forms screens provide the application's entry and sign-in flow.</p></div>
+            <div className={styles.feature}><h3>Welcome and login screens</h3><p>Windows Forms screens provide the application&apos;s entry and sign-in flow.</p></div>
             <div className={styles.feature}><h3>Booking form</h3><p>Collects customer details, licence confirmation, rental duration, car type, fuel type, and optional cover selections.</p></div>
             <div className={styles.feature}><h3>Booking persistence</h3><p>Uses a repository class to insert booking records into the local SQL Server database.</p></div>
             <div className={styles.feature}><h3>Rental records and search</h3><p>Loads saved bookings into a DataGridView and supports searching by booking ID and customer name.</p></div>
@@ -96,7 +96,7 @@ export default function CarRentalAppCaseStudy() {
           <h2>Data and validation approach</h2>
           <p>
             Database operations are grouped in BookingRepos instead of being scattered across
-            form event handlers. Booking inserts and the repository's SearchBooking method use
+            form event handlers. Booking inserts and the repository&apos;s SearchBooking method use
             parameterized SQL. The current records window, however, filters the rows it has already
             loaded into a DataTable; it does not call SearchBooking for each search. The form also
             checks required inputs before attempting to save.
