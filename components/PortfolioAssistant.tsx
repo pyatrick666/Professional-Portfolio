@@ -1,6 +1,7 @@
 'use client';
 
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { VscArrowRight, VscComment, VscRobot, VscSend, VscSparkle } from 'react-icons/vsc';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/PortfolioAssistant.module.css';
@@ -13,9 +14,11 @@ const suggestions = [
   'Is Pratik available for internships?',
 ];
 
+const defaultGreeting = 'Hi! I’m Pratik’s portfolio assistant. Ask me about his projects, skills, education or internship availability.';
+
 export default function PortfolioAssistant() {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'assistant', content: 'Hi! I’m Pratik’s portfolio assistant. Ask me about his projects, technical focus, education or internship availability.' },
+    { role: 'assistant', content: defaultGreeting },
   ]);
   const [question, setQuestion] = useState('');
   const [sending, setSending] = useState(false);
