@@ -7,8 +7,8 @@ import { VscArrowRight, VscSignOut, VscRefresh, VscBriefcase, VscSymbolClass, Vs
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/StudioPage.module.css';
 
-type ProjectRow = { id: string; title: string; slug: string; status: string; summary: string };
-type SkillRow = { id: string; name: string; category: string; status: string };
+type ProjectRow = { id: string; title: string; slug: string; status: string; summary: string; featured: boolean };
+type SkillRow = { id: string; name: string; category: string; status: string; published: boolean };
 type MessageRow = { id: string; name: string; email: string; opportunity: string | null; message: string; status: string; created_at: string };
 
 export default function StudioPage() {
@@ -38,8 +38,8 @@ export default function StudioPage() {
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
     const [projectResult, skillResult, messageResult] = await Promise.all([
-      supabase.from('projects').select('id,title,slug,status,summary').order('created_at', { ascending: false }).limit(12),
-      supabase.from('skills').select('id,name,category,status').order('category').order('name').limit(100),
+      supabase.from('projects').select('id,title,slug,status,summary,featured').order('created_at', { ascending: false }).limit(12),
+      supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
       supabase.from('contact_messages').select('id,name,email,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(20),
     ]);
     if (projectResult.error || skillResult.error || messageResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
@@ -73,7 +73,7 @@ export default function StudioPage() {
     setSkillName(''); setNotice('Skill added as an unpublished draft.'); await loadData();
   };
 
-  const updateMessage = async (id: string, status: string) => {
+  const updateProject = async (id: string, patch: Partial<Pick<ProjectRow, 'status' | 'featured'>>) => {\n    const supabase = getSupabaseBrowserClient();\n    if (!supabase) return;\n    const { error } = await supabase.from('projects').update(patch).eq('id', id);\n    setNotice(error ? 'Unable to update this project.' : 'Project updated.');\n    if (!error) await loadData();\n  };\n\n  const updateSkill = async (id: string, patch: Partial<Pick<SkillRow, 'status' | 'published'>>) => {\n    const supabase = getSupabaseBrowserClient();\n    if (!supabase) return;\n    const { error } = await supabase.from('skills').update(patch).eq('id', id);\n    setNotice(error ? 'Unable to update this skill.' : 'Skill updated.');\n    if (!error) await loadData();\n  };\n\n  const deleteSkill = async (id: string) => {\n    if (!window.confirm('Delete this skill record? This cannot be undone.')) return;\n    const supabase = getSupabaseBrowserClient();\n    if (!supabase) return;\n    const { error } = await supabase.from('skills').delete().eq('id', id);\n    setNotice(error ? 'Unable to delete this skill. It may be linked to a project.' : 'Skill deleted.');\n    if (!error) await loadData();\n  };\n\n  const updateMessage = async (id: string, status: string) => {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     const { error } = await supabase.from('contact_messages').update({ status, reviewed_at: new Date().toISOString() }).eq('id', id);
@@ -120,8 +120,13 @@ export default function StudioPage() {
         </article>
       </section>
       <section className={styles.panel}>
-        <div className={styles.panelHead}><h2>Recent projects</h2><span>{projects.length} RECORDS</span></div>
-        {projects.length===0?<p className={styles.empty}>No project records yet. Create a draft above.</p>:<div className={styles.rows}>{projects.map(project=><div className={styles.row} key={project.id}><div><strong>{project.title}</strong><small>/{project.slug}</small></div><span className={styles.status}>{project.status}</span></div>)}</div>}
+        <div className={styles.panelHead}><h2>Project publishing</h2><span>{projects.length} RECORDS</span></div>
+        <p className={styles.hint}>Only publish a project when its description, repository/demo links and evidence are ready.</p>
+        {projects.length===0?<p className={styles.empty}>No project records yet. Create a draft above.</p>:<div className={styles.rows}>{projects.map(project=><div className={styles.manageRow} key={project.id}><div className={styles.manageInfo}><strong>{project.title}</strong><small>/{project.slug} · {project.summary}</small></div><div className={styles.manageActions}><span className={styles.status}>{project.status}</span><button onClick={()=>void updateProject(project.id,{status:project.status==='published'?'draft':'published'})}>{project.status==='published'?'Unpublish':'Publish'}</button><button onClick={()=>void updateProject(project.id,{featured:!project.featured})}>{project.featured?'Unfeature':'Feature'}</button><button onClick={()=>void updateProject(project.id,{status:'archived'})}>Archive</button></div></div>)}</div>}
+      </section>
+      <section className={styles.panel}>
+        <div className={styles.panelHead}><h2>Skill library</h2><span>{skills.length} RECORDS</span></div>
+        {skills.length===0?<p className={styles.empty}>No skills added yet.</p>:<div className={styles.rows}>{skills.map(skill=><div className={styles.manageRow} key={skill.id}><div className={styles.manageInfo}><strong>{skill.name}</strong><small>{skill.category}</small></div><div className={styles.manageActions}><select aria-label={`Evidence status for ${skill.name}`} value={skill.status} onChange={e=>void updateSkill(skill.id,{status:e.target.value})}><option value="demonstrated">Demonstrated</option><option value="developing">Developing</option><option value="planned">Planned</option></select><button onClick={()=>void updateSkill(skill.id,{published:!skill.published})}>{skill.published?'Hide':'Publish'}</button><button onClick={()=>void deleteSkill(skill.id)}>Delete</button></div></div>)}</div>}
       </section>
       <section className={styles.panel}>
         <div className={styles.panelHead}><h2>Contact inbox</h2><span>PRIVATE MESSAGES</span></div>
