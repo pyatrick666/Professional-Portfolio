@@ -1,6 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
-import { VscArrowRight } from 'react-icons/vsc';
+import { VscArrowRight, VscCode } from 'react-icons/vsc';
 
 import { Project } from '@/types';
 import { assetPath } from '@/lib/assets';
@@ -23,13 +22,15 @@ const ProjectCard = ({ project, index }: ProjectCardProps) => {
         <div className={styles.main}>
           <div className={styles.header}>
             <div className={styles.logoWrapper}>
-              <Image
-                src={assetPath(project.logo)}
-                alt={`${project.title} logo`}
-                width={18}
-                height={18}
-                className={styles.logo}
-              />
+              {project.logo ? (
+                <Image
+                  src={assetPath(project.logo)}
+                  alt={`${project.title} logo`}
+                  width={18}
+                  height={18}
+                  className={styles.logo}
+                />
+              ) : <VscCode className={styles.logo} aria-hidden="true" />}
             </div>
             <h3 className={styles.title}>{project.title}</h3>
           </div>
@@ -37,11 +38,13 @@ const ProjectCard = ({ project, index }: ProjectCardProps) => {
           <p className={styles.description}>{project.description}</p>
         </div>
 
-        <div className={styles.action}>
-          <Link href={`/projects/${project.slug}`} className={styles.link}>
-            Read case study <VscArrowRight size={13} />
-          </Link>
-        </div>
+        {project.link && (
+          <div className={styles.action}>
+            <a href={project.link} target="_blank" rel="noopener noreferrer" className={styles.link}>
+              View project <VscArrowRight size={13} />
+            </a>
+          </div>
+        )}
       </div>
     </article>
   );
