@@ -15,6 +15,7 @@ The portfolio uses its own Supabase project, separate from Hotel Grand Triveni a
 
 1. `migrations/202612130001_portfolio_foundation.sql` — portfolio tables, RLS, indexes, timestamp triggers and `portfolio-media` storage bucket.
 2. `migrations/202612130002_contact_rate_limit.sql` — private hashed-IP rate-limit table and service-role-only rate-limit RPC.
+3. `migrations/202612130003_tighten_function_permissions.sql` — changes the admin-check helper to invoker rights, removes anonymous execute access and adds an explicit deny policy for rate-limit rows.
 
 Both migrations have been applied to the dedicated project.
 
