@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { VscArrowRight, VscGithub, VscMail, VscCircleFilled } from 'react-icons/vsc';
 import styles from '@/styles/HomePage.module.css';
-import { assetPath } from '@/lib/assets';
 
 export default function HomePage() {
   return (
@@ -18,13 +17,6 @@ export default function HomePage() {
                 width={160}
                 height={160}
                 fetchPriority="high"
-                onError={(event) => {
-                  const image = event.currentTarget;
-                  if (image.dataset.fallback !== 'used') {
-                    image.dataset.fallback = 'used';
-                    image.src = '/profile.jpg';
-                  }
-                }}
               />
             </div>
           </div>
@@ -42,8 +34,8 @@ export default function HomePage() {
           </div>
           <div className={styles.actions}>
             <Link href="/projects" className={styles.primaryAction}><span>Explore Projects</span><VscArrowRight size={18} /></Link>
+            <Link href="/ecosystem" className={styles.secondaryAction}><span>Developer Ecosystem</span><VscArrowRight size={16} /></Link>
             <Link href="/contact" className={styles.secondaryAction}><span>Contact Me</span></Link>
-            <a href={assetPath('/resume.pdf')} target="_blank" rel="noopener noreferrer" className={styles.secondaryAction}><span>View Resume</span></a>
           </div>
           <div className={styles.links}>
             <a href="https://github.com/pyatrick666" target="_blank" rel="noopener noreferrer" className={styles.link}><VscGithub size={16} /><span>GitHub</span></a>
