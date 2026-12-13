@@ -40,8 +40,6 @@ export default function StudioPage() {
   const [skillName, setSkillName] = useState('');
   const [skillCategory, setSkillCategory] = useState('Development');
   const [busy, setBusy] = useState(false);
-  const [assistantEnabled, setAssistantEnabled] = useState(true);
-  const [assistantGreeting, setAssistantGreeting] = useState('Hi! I’m Pratik’s portfolio assistant. Ask me about his projects, skills, education or internship availability.');
   const [messageQuery, setMessageQuery] = useState('');
   const [messageFilter, setMessageFilter] = useState('all');
 
@@ -55,21 +53,17 @@ export default function StudioPage() {
     const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
-    const [projectResult, skillResult, messageResult, mediaResult, settingsResult] = await Promise.all([
+    const [projectResult, skillResult, messageResult, mediaResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,description,repository_url,demo_url,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
       supabase.from('contact_messages').select('id,name,email,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(20),
       supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
-      supabase.from('site_settings').select('value').eq('key', 'portfolio_assistant').maybeSingle(),
     ]);
-    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error || settingsResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
+    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
     setProjects(projectResult.data ?? []);
     setSkills(skillResult.data ?? []);
     setMessages(messageResult.data ?? []);
     setMedia(mediaResult.data ?? []);
-    const assistantSettings = settingsResult.data?.value as { enabled?: boolean; greeting?: string } | null;
-    if (typeof assistantSettings?.enabled === 'boolean') setAssistantEnabled(assistantSettings.enabled);
-    if (typeof assistantSettings?.greeting === 'string') setAssistantGreeting(assistantSettings.greeting);
     if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
     setLoading(false);
   }, [router]);
@@ -189,21 +183,6 @@ export default function StudioPage() {
     await loadData();
   };
 
-
-  const saveAssistantSettings = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    setBusy(true); setNotice('');
-    const { error } = await supabase.from('site_settings').upsert({
-      key: 'portfolio_assistant',
-      value: { enabled: assistantEnabled, greeting: assistantGreeting.trim() },
-      is_public: true,
-    }, { onConflict: 'key' });
-    setBusy(false);
-    setNotice(error ? `Unable to save assistant settings: ${error.message}` : 'Public AI assistant settings saved.');
-  };
-
   const downloadMessagesCsv = () => {
     const escapeCsv = (value: string) => `"${String(value ?? '').replace(/"/g, '""')}"`;
     const rows = [['Name','Email','Opportunity','Message','Status','Received'], ...messages.map(item => [item.name,item.email,item.opportunity ?? '',item.message,item.status,item.created_at])];
@@ -295,15 +274,6 @@ export default function StudioPage() {
         {skills.length===0?<p className={styles.empty}>No skills added yet.</p>:<div className={styles.rows}>{skills.map(skill=><div className={styles.manageRow} key={skill.id}><div className={styles.manageInfo}><strong>{skill.name}</strong><small>{skill.category}</small></div><div className={styles.manageActions}><select aria-label={`Evidence status for ${skill.name}`} value={skill.status} onChange={e=>void updateSkill(skill.id,{status:e.target.value})}><option value="demonstrated">Demonstrated</option><option value="developing">Developing</option><option value="planned">Planned</option></select><button onClick={()=>void updateSkill(skill.id,{published:!skill.published})}>{skill.published?'Hide':'Publish'}</button><button onClick={()=>void deleteSkill(skill.id)}>Delete</button></div></div>)}</div>}
       </section>
 
-      <section className={styles.panel}>
-        <div className={styles.panelHead}><h2>Public AI assistant</h2><span>HOMEPAGE CONTROL</span></div>
-        <p className={styles.hint}>Control whether visitors can use the portfolio assistant and edit its welcome message. AI replies require the private provider key to be configured in Supabase Edge Function secrets.</p>
-        <form onSubmit={saveAssistantSettings} className={styles.form}>
-          <label className={styles.toggleLabel}><input type="checkbox" checked={assistantEnabled} onChange={event=>setAssistantEnabled(event.target.checked)}/> Show the assistant on the public homepage</label>
-          <label>Welcome message<textarea value={assistantGreeting} onChange={event=>setAssistantGreeting(event.target.value)} required maxLength={300}/></label>
-          <button disabled={busy}>Save assistant settings <VscArrowRight /></button>
-        </form>
-      </section>
       <section className={styles.panel}>
         <div className={styles.panelHead}><h2>Contact inbox</h2><div className={styles.panelTools}><span>PRIVATE MESSAGES</span><button type="button" onClick={downloadMessagesCsv} disabled={!messages.length}>Export CSV</button></div></div>
         <div className={styles.inboxFilters}><input value={messageQuery} onChange={event=>setMessageQuery(event.target.value)} placeholder="Search name, email or message…" aria-label="Search enquiries"/><select value={messageFilter} onChange={event=>setMessageFilter(event.target.value)} aria-label="Filter enquiries"><option value="all">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="replied">Replied</option><option value="archived">Archived</option></select></div>

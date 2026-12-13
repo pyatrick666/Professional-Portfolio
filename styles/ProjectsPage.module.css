@@ -166,3 +166,5 @@
     display: none;
   }
 }
+
+.databaseNote{margin:14px 0 0;font-size:12px;color:var(--accent-color);font-family:var(--font-mono)}
