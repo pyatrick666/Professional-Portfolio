@@ -47,3 +47,6 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 .section{padding-top:18px;padding-bottom:58px}
 .projectRow{grid-template-columns:42px minmax(0,1fr) 18px}
 @media(max-width:700px){.hero{padding-top:48px;padding-bottom:42px}.section{padding-bottom:40px}}
+
+
+.availabilityBanner{display:inline-flex;align-items:center;gap:10px;margin:0 0 22px;padding:10px 14px;border:1px solid rgba(79,193,166,.28);border-radius:999px;background:rgba(79,193,166,.07);color:var(--text-color);font:11px var(--font-mono);letter-spacing:.015em}.availabilityBanner span{width:8px;height:8px;border-radius:50%;background:#4fc1a6;box-shadow:0 0 10px rgba(79,193,166,.65)}
