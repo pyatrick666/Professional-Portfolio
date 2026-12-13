@@ -73,3 +73,24 @@ The allowlisted administrator account has already been provisioned in Supabase A
 - Storage uploads, object listing, and deletion require administrator membership. Public media downloads work because the bucket is public; never upload private or sensitive files there.
 - The Supabase security advisor currently reports leaked-password protection disabled. Supabase documents this feature as available on the Pro plan and above. If this project remains on Free, this warning cannot be cleared without a plan upgrade; do not upgrade or incur billing without an explicit decision. Use a strong unique administrator password and MFA where available.
 - AI provider keys and other privileged credentials must stay in Edge Function secrets.
+
+
+## Public portfolio AI assistant
+
+The public homepage includes a grounded portfolio Q&A assistant. Its `portfolio-assistant` Edge Function reads only published projects and published skills through the public Data API, adds approved public profile/coursework details, and calls the configured language model. It is rate-limited using the existing hashed-IP rate-limit RPC; the assistant uses a separate IP-hash namespace from contact submissions.
+
+The function is deployed to the portfolio project at:
+
+`https://drsetjcseofzsrjfjlut.supabase.co/functions/v1/portfolio-assistant`
+
+Required production secret:
+
+- `OPENAI_API_KEY` — create this in Supabase Dashboard → Edge Functions → Secrets. Do not place it in GitHub, browser environment variables, or the public repository.
+
+Optional secret:
+
+- `OPENAI_MODEL` — defaults to `gpt-4o-mini`.
+
+The function also uses Supabase's injected `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` values only inside the Edge Function runtime. The service-role key is used only to call the rate-limit RPC and is never returned to the browser.
+
+The private Studio → Public AI assistant panel controls the public visibility and welcome message using the public `site_settings` key `portfolio_assistant`. The assistant UI is visible by default until an administrator saves a disabled setting. Model replies remain unavailable until `OPENAI_API_KEY` is configured.
