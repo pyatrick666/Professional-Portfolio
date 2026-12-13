@@ -53,6 +53,10 @@ export default function StudioPage() {
   const [skillName, setSkillName] = useState('');
   const [skillCategory, setSkillCategory] = useState('Development');
   const [busy, setBusy] = useState(false);
+  const [assistantEnabled, setAssistantEnabled] = useState(true);
+  const [assistantGreeting, setAssistantGreeting] = useState('Hi! I’m Pratik’s portfolio assistant. Ask me about his projects, skills, education or internship availability.');
+  const [messageQuery, setMessageQuery] = useState('');
+  const [messageFilter, setMessageFilter] = useState('all');
 
   const loadData = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
@@ -64,12 +68,13 @@ export default function StudioPage() {
     const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
-    const [projectResult, skillResult, messageResult, mediaResult, milestoneResult] = await Promise.all([
+    const [projectResult, skillResult, messageResult, mediaResult, milestoneResult, settingsResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,description,repository_url,demo_url,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
       supabase.from('contact_messages').select('id,name,email,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(20),
       supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
       supabase.from('milestones').select('id,title,description,category,occurred_at,evidence_url,published').order('occurred_at', { ascending: false }).limit(100),
+      supabase.from('site_settings').select('value').eq('key', 'portfolio_assistant').maybeSingle(),
     ]);
     if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error || milestoneResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
     setProjects(projectResult.data ?? []);
@@ -77,6 +82,9 @@ export default function StudioPage() {
     setMessages(messageResult.data ?? []);
     setMedia(mediaResult.data ?? []);
     setMilestones(milestoneResult.data ?? []);
+    const assistantSettings = settingsResult.data?.value as { enabled?: boolean; greeting?: string } | null;
+    if (typeof assistantSettings?.enabled === 'boolean') setAssistantEnabled(assistantSettings.enabled);
+    if (typeof assistantSettings?.greeting === 'string') setAssistantGreeting(assistantSettings.greeting);
     if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
     setLoading(false);
   }, [router]);
@@ -252,6 +260,37 @@ export default function StudioPage() {
     if (!error) await loadData();
   };
 
+  const saveAssistantSettings = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    setBusy(true); setNotice('');
+    const { error } = await supabase.from('site_settings').upsert({
+      key: 'portfolio_assistant',
+      value: { enabled: assistantEnabled, greeting: assistantGreeting.trim() },
+      is_public: true,
+    }, { onConflict: 'key' });
+    setBusy(false);
+    setNotice(error ? `Unable to save assistant settings: ${error.message}` : 'Public AI assistant settings saved.');
+  };
+
+  const downloadMessagesCsv = () => {
+    const escapeCsv = (value: string) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const rows = [['Name','Email','Opportunity','Message','Status','Received'], ...messages.map(item => [item.name,item.email,item.opportunity ?? '',item.message,item.status,item.created_at])];
+    const csv = rows.map(row => row.map(escapeCsv).join(',')).join('\\r\\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = 'portfolio-enquiries.csv'; anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const filteredMessages = messages.filter(item => {
+    const matchesStatus = messageFilter === 'all' || item.status === messageFilter;
+    const term = messageQuery.trim().toLowerCase();
+    const matchesText = !term || [item.name,item.email,item.opportunity ?? '',item.message].some(value => value.toLowerCase().includes(term));
+    return matchesStatus && matchesText;
+  });
+
   const signOut = async () => {
     const supabase = getSupabaseBrowserClient();
     if (supabase) await supabase.auth.signOut();
@@ -348,8 +387,18 @@ export default function StudioPage() {
         {milestones.length===0?<p className={styles.empty}>No milestones added yet.</p>:<div className={styles.rows}>{milestones.map(item=><div className={styles.manageRow} key={item.id}><div className={styles.manageInfo}><strong>{item.title}</strong><small>{item.category} · {item.occurred_at} · {item.description}</small></div><div className={styles.manageActions}><span className={styles.status}>{item.published?'PUBLISHED':'DRAFT'}</span><button onClick={()=>beginMilestoneEdit(item)}>Edit</button><button onClick={()=>void updateMilestone(item.id,!item.published)}>{item.published?'Unpublish':'Publish'}</button><button onClick={()=>void deleteMilestone(item.id)}>Delete</button></div></div>)}</div>}
       </section>
       <section className={styles.panel}>
-        <div className={styles.panelHead}><h2>Contact inbox</h2><span>PRIVATE MESSAGES</span></div>
-        {messages.length===0?<p className={styles.empty}>No enquiries received yet.</p>:<div className={styles.messageList}>{messages.map(message=><article className={styles.message} key={message.id}><div className={styles.messageTop}><div><strong>{message.name}</strong><a href={`mailto:${message.email}`}>{message.email}</a></div><span className={styles.status}>{message.status}</span></div><p className={styles.messageMeta}>{message.opportunity ?? 'General enquiry'} · {new Date(message.created_at).toLocaleString()}</p><p className={styles.messageBody}>{message.message}</p><div className={styles.messageActions}><button onClick={()=>void updateMessage(message.id,'reviewing')}>Mark reviewing</button><button onClick={()=>void updateMessage(message.id,'replied')}>Mark replied</button><button onClick={()=>void updateMessage(message.id,'archived')}>Archive</button></div></article>)}</div>}
+        <div className={styles.panelHead}><h2>Public AI assistant</h2><span>HOMEPAGE CONTROL</span></div>
+        <p className={styles.hint}>Control whether visitors can use the portfolio assistant and edit its welcome message. AI replies require the private provider key to be configured in Supabase Edge Function secrets.</p>
+        <form onSubmit={saveAssistantSettings} className={styles.form}>
+          <label className={styles.toggleLabel}><input type="checkbox" checked={assistantEnabled} onChange={event=>setAssistantEnabled(event.target.checked)}/> Show the assistant on the public homepage</label>
+          <label>Welcome message<textarea value={assistantGreeting} onChange={event=>setAssistantGreeting(event.target.value)} required maxLength={300}/></label>
+          <button disabled={busy}>Save assistant settings <VscArrowRight /></button>
+        </form>
+      </section>
+      <section className={styles.panel}>
+        <div className={styles.panelHead}><h2>Contact inbox</h2><div className={styles.panelTools}><span>PRIVATE MESSAGES</span><button type="button" onClick={downloadMessagesCsv} disabled={!messages.length}>Export CSV</button></div></div>
+        <div className={styles.inboxFilters}><input value={messageQuery} onChange={event=>setMessageQuery(event.target.value)} placeholder="Search name, email or message…" aria-label="Search enquiries"/><select value={messageFilter} onChange={event=>setMessageFilter(event.target.value)} aria-label="Filter enquiries"><option value="all">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="replied">Replied</option><option value="archived">Archived</option></select></div>
+        {messages.length===0?<p className={styles.empty}>No enquiries received yet.</p>:filteredMessages.length===0?<p className={styles.empty}>No enquiries match this search.</p>:<div className={styles.messageList}>{filteredMessages.map(message=><article className={styles.message} key={message.id}><div className={styles.messageTop}><div><strong>{message.name}</strong><a href={`mailto:${message.email}`}>{message.email}</a></div><span className={styles.status}>{message.status}</span></div><p className={styles.messageMeta}>{message.opportunity ?? 'General enquiry'} · {new Date(message.created_at).toLocaleString()}</p><p className={styles.messageBody}>{message.message}</p><div className={styles.messageActions}><button onClick={()=>void updateMessage(message.id,'reviewing')}>Mark reviewing</button><button onClick={()=>void updateMessage(message.id,'replied')}>Mark replied</button><button onClick={()=>void updateMessage(message.id,'archived')}>Archive</button></div></article>)}</div>}
       </section>
       <footer className={styles.studioFooter}><span>Protected by Supabase Auth + PostgreSQL RLS</span><Link href="/ecosystem">View public ecosystem <VscArrowRight /></Link></footer>
     </main>
