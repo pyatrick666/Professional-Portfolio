@@ -9,6 +9,7 @@ import {
 } from 'react-icons/vsc';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/EcosystemPage.module.css';
+import PortfolioAssistant from '@/components/PortfolioAssistant';
 
 const workspaces = [
   { icon: VscCode, title: 'Full-stack studio', tag: 'BUILD', copy: 'Web applications, APIs, databases and practical product experiments.', href: '/projects', tone: 'blue' },
@@ -76,6 +77,7 @@ export default function HomePage() {
           <a href="#workspaces">Focus</a>
           <a href="#projects">Projects</a>
           <a href="#skills">Skills</a>
+          <a href="#assistant">AI assistant</a>
           <a href="#contact">Contact</a>
         </nav>
       </header>
@@ -114,6 +116,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className={styles.section} id="assistant"><PortfolioAssistant /></section>
+
       <section className={styles.section} id="workspaces">
         <div className={styles.sectionHead}><div><p className={styles.kicker}>01 / WORKSPACES</p><h2>Four areas of exploration</h2></div><span className={styles.muted}>A balanced technical focus</span></div>
         <div className={styles.workspaceGrid}>
@@ -149,14 +153,9 @@ export default function HomePage() {
         <div className={styles.skillGroups}>{Array.from(new Set(publishedSkills.map(skill => skill.category))).map(category => <div className={styles.skillGroup} key={category}><h3>{category}</h3><div className={styles.skillChips}>{publishedSkills.filter(skill => skill.category === category).map(skill => <span className={styles.skillChip} key={skill.id}>{skill.name}<small>{skill.status}</small></span>)}</div></div>)}</div>
       </section>}
 
-      {publishedMilestones.length > 0 && <section className={styles.section} id="milestones">
-        <div className={styles.sectionHead}><div><p className={styles.kicker}>05 / MILESTONES</p><h2>Progress over time</h2></div><span className={styles.muted}>Published updates and achievements</span></div>
-        <div className={styles.milestoneList}>{publishedMilestones.map(item => <article className={styles.milestone} key={item.id}><div className={styles.milestoneDate}>{new Date(`${item.occurred_at}T00:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</div><div><span className={styles.milestoneCategory}>{item.category}</span><h3>{item.title}</h3><p>{item.description}</p>{item.evidence_url && <a href={item.evidence_url} target="_blank" rel="noreferrer">View evidence <VscArrowRight /></a>}</div></article>)}</div>
-      </section>}
-
       <section className={styles.bottomGrid} id="contact">
-        <div className={styles.noteCard}><p className={styles.kicker}>06 / CURRENT DIRECTION</p><h2>Learning by building, not collecting badges.</h2><p>I’m studying Database Development and DevOps & Agile Development as part of my current coursework. I use projects to turn concepts into practical experience and keep demonstrated skills distinct from topics I’m actively learning.</p><Link href="/about" className={styles.textLink}>Education and background <VscArrowRight /></Link></div>
-        <div className={styles.contactCard}><VscTerminal className={styles.contactIcon} /><p className={styles.kicker}>07 / LET’S CONNECT</p><h2>Have a useful problem to solve?</h2><p>I’m open to internship opportunities, team projects and professional connections.</p><a href="mailto:pyatrick666@gmail.com?subject=Portfolio%20Enquiry" className={styles.primary}>Start a conversation <VscArrowRight /></a><div className={styles.socialLinks}><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer"><VscGithub /> GitHub</a><a href="https://www.linkedin.com/in/pratik-poudel-b3264a263/" target="_blank" rel="noreferrer">LinkedIn</a><a href="mailto:pyatrick666@gmail.com"><VscMail /> Email</a></div></div>
+        <div className={styles.noteCard}><p className={styles.kicker}>04 / CURRENT DIRECTION</p><h2>Learning by building, not collecting badges.</h2><p>I’m studying Database Development and DevOps & Agile Development as part of my current coursework. I use projects to turn concepts into practical experience and keep demonstrated skills distinct from topics I’m actively learning.</p><Link href="/about" className={styles.textLink}>Education and background <VscArrowRight /></Link></div>
+        <div className={styles.contactCard}><VscTerminal className={styles.contactIcon} /><p className={styles.kicker}>05 / LET’S CONNECT</p><h2>Have a useful problem to solve?</h2><p>I’m open to internship opportunities, team projects and professional connections.</p><a href="mailto:pyatrick666@gmail.com?subject=Portfolio%20Enquiry" className={styles.primary}>Start a conversation <VscArrowRight /></a><div className={styles.socialLinks}><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer"><VscGithub /> GitHub</a><a href="https://www.linkedin.com/in/pratik-poudel-b3264a263/" target="_blank" rel="noreferrer">LinkedIn</a><a href="mailto:pyatrick666@gmail.com"><VscMail /> Email</a></div></div>
       </section>
 
       <footer className={styles.footer}><span>© {new Date().getFullYear()} Pratik Poudel</span><span><VscGlobe /> pratikpoudel.info.np</span><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer">Open source work <VscArrowRight /></a></footer>
