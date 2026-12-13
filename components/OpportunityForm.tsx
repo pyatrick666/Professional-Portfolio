@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { VscArrowRight, VscMail, VscCheck, VscError } from 'react-icons/vsc';
+import { VscArrowRight, VscMail, VscCheck } from 'react-icons/vsc';
 import styles from '@/styles/OpportunityForm.module.css';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
