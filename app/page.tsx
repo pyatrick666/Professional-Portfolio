@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { VscFilePdf, VscGithub, VscMail } from 'react-icons/vsc';
-import { FaLinkedinIn } from 'react-icons/fa';
+import { VscFilePdf } from 'react-icons/vsc';
 import styles from '@/styles/EcosystemPage.module.css';
 
 export default function HomePage() {
@@ -38,21 +37,9 @@ export default function HomePage() {
             <Link href="/projects" className={styles.ghost}>
               View Projects
             </Link>
-            <a href="mailto:pyatrick666@gmail.com" className={styles.ghost}>
+            <Link href="/contact" className={styles.ghost}>
               Contact Me
-            </a>
-          </div>
-
-          <div className={styles.socialLinks} aria-label="Contact and social links">
-            <a href="https://github.com/pyatrick666" target="_blank" rel="noopener noreferrer">
-              <VscGithub /> GitHub
-            </a>
-            <a href="https://www.linkedin.com/in/pratik-poudel-dev" target="_blank" rel="noopener noreferrer">
-              <FaLinkedinIn /> LinkedIn
-            </a>
-            <a href="mailto:pyatrick666@gmail.com">
-              <VscMail /> Email
-            </a>
+            </Link>
           </div>
         </div>
       </section>
