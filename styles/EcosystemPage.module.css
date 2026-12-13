@@ -39,3 +39,11 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
  .profilePhoto{width:70px;height:70px}
  .identityText h1{font-size:31px}
 }
+
+/* Focused homepage layout */
+.hero{grid-template-columns:minmax(0,1fr);max-width:920px;padding-top:clamp(54px,8vw,94px);padding-bottom:clamp(48px,7vw,76px)}
+.heroCopy{max-width:820px}
+.hero .lede{margin-top:18px;margin-bottom:22px}
+.section{padding-top:18px;padding-bottom:58px}
+.projectRow{grid-template-columns:42px minmax(0,1fr) 18px}
+@media(max-width:700px){.hero{padding-top:48px;padding-bottom:42px}.section{padding-bottom:40px}}
