@@ -24,7 +24,8 @@ const fallbackAbout: AboutContent = {
     { category: 'Development & AI', items: ['React', 'Next.js', 'Flutter', 'Web Development', 'Mobile App Development', 'AI & Machine Learning with Python'] },
     { category: 'Networking & Security', items: ['Networking Fundamentals', 'Burp Suite'] },
     { category: 'Design', items: ['Figma', 'Canva', 'UI/UX Design'] },
-    { category: 'Tools', items: ['Git', 'GitHub', 'Linux'] }
+    { category: 'Tools', items: ['Git', 'GitHub', 'Linux'] },
+    { category: 'Databases', items: ['PostgreSQL', 'MongoDB (Learning)'] }
   ],
   focus: 'I’m open for hire or internship. I’m looking to contribute to real projects, collaborate with a team and keep improving through practical experience.'
 };
