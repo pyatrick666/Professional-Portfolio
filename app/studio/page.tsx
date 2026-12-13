@@ -11,6 +11,7 @@ type ProjectRow = { id: string; title: string; slug: string; status: string; sum
 type SkillRow = { id: string; name: string; category: string; status: string; published: boolean };
 type MessageRow = { id: string; name: string; email: string; opportunity: string | null; message: string; status: string; created_at: string };
 type MediaRow = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
+type MilestoneRow = { id: string; title: string; description: string; category: string; occurred_at: string; evidence_url: string | null; published: boolean };
 
 export default function StudioPage() {
   const router = useRouter();
@@ -24,6 +25,12 @@ export default function StudioPage() {
   const [mediaProjectId, setMediaProjectId] = useState('');
   const [mediaAlt, setMediaAlt] = useState('');
   const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [milestones, setMilestones] = useState<MilestoneRow[]>([]);
+  const [milestoneTitle, setMilestoneTitle] = useState('');
+  const [milestoneDescription, setMilestoneDescription] = useState('');
+  const [milestoneCategory, setMilestoneCategory] = useState('Project');
+  const [milestoneDate, setMilestoneDate] = useState(new Date().toISOString().slice(0,10));
+  const [milestoneEvidence, setMilestoneEvidence] = useState('');
   const [notice, setNotice] = useState('');
   const [projectTitle, setProjectTitle] = useState('');
   const [projectSlug, setProjectSlug] = useState('');
@@ -44,17 +51,19 @@ export default function StudioPage() {
     const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
-    const [projectResult, skillResult, messageResult, mediaResult] = await Promise.all([
+    const [projectResult, skillResult, messageResult, mediaResult, milestoneResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
       supabase.from('contact_messages').select('id,name,email,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(20),
       supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
+      supabase.from('milestones').select('id,title,description,category,occurred_at,evidence_url,published').order('occurred_at', { ascending: false }).limit(100),
     ]);
-    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
+    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error || milestoneResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
     setProjects(projectResult.data ?? []);
     setSkills(skillResult.data ?? []);
     setMessages(messageResult.data ?? []);
     setMedia(mediaResult.data ?? []);
+    setMilestones(milestoneResult.data ?? []);
     if (!mediaProjectId && projectResult.data?.[0]) setMediaProjectId(projectResult.data[0].id);
     setLoading(false);
   }, [router]);
@@ -150,6 +159,41 @@ export default function StudioPage() {
     await loadData();
   };
 
+
+  const addMilestone = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    setBusy(true); setNotice('');
+    const { error } = await supabase.from('milestones').insert({
+      title: milestoneTitle.trim(), description: milestoneDescription.trim(),
+      category: milestoneCategory, occurred_at: milestoneDate,
+      evidence_url: milestoneEvidence.trim() || null, published: false,
+    });
+    setBusy(false);
+    if (error) { setNotice(error.message); return; }
+    setMilestoneTitle(''); setMilestoneDescription(''); setMilestoneEvidence('');
+    setNotice('Milestone saved as an unpublished draft.');
+    await loadData();
+  };
+
+  const updateMilestone = async (id: string, published: boolean) => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const { error } = await supabase.from('milestones').update({ published }).eq('id', id);
+    setNotice(error ? 'Unable to update this milestone.' : 'Milestone updated.');
+    if (!error) await loadData();
+  };
+
+  const deleteMilestone = async (id: string) => {
+    if (!window.confirm('Delete this milestone?')) return;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const { error } = await supabase.from('milestones').delete().eq('id', id);
+    setNotice(error ? 'Unable to delete this milestone.' : 'Milestone deleted.');
+    if (!error) await loadData();
+  };
+
   const signOut = async () => {
     const supabase = getSupabaseBrowserClient();
     if (supabase) await supabase.auth.signOut();
@@ -210,6 +254,20 @@ export default function StudioPage() {
       <section className={styles.panel}>
         <div className={styles.panelHead}><h2>Skill library</h2><span>{skills.length} RECORDS</span></div>
         {skills.length===0?<p className={styles.empty}>No skills added yet.</p>:<div className={styles.rows}>{skills.map(skill=><div className={styles.manageRow} key={skill.id}><div className={styles.manageInfo}><strong>{skill.name}</strong><small>{skill.category}</small></div><div className={styles.manageActions}><select aria-label={`Evidence status for ${skill.name}`} value={skill.status} onChange={e=>void updateSkill(skill.id,{status:e.target.value})}><option value="demonstrated">Demonstrated</option><option value="developing">Developing</option><option value="planned">Planned</option></select><button onClick={()=>void updateSkill(skill.id,{published:!skill.published})}>{skill.published?'Hide':'Publish'}</button><button onClick={()=>void deleteSkill(skill.id)}>Delete</button></div></div>)}</div>}
+      </section>
+
+      <section className={styles.panel}>
+        <div className={styles.panelHead}><h2>Milestone timeline</h2><span>{milestones.length} RECORDS</span></div>
+        <p className={styles.hint}>Track project launches, coursework milestones, releases and other verifiable progress. New entries stay private until published.</p>
+        <form onSubmit={addMilestone} className={styles.form}>
+          <label>Milestone title<input value={milestoneTitle} onChange={e=>setMilestoneTitle(e.target.value)} required maxLength={120}/></label>
+          <label>Description<textarea value={milestoneDescription} onChange={e=>setMilestoneDescription(e.target.value)} maxLength={500}/></label>
+          <label>Category<select value={milestoneCategory} onChange={e=>setMilestoneCategory(e.target.value)}><option>Project</option><option>Education</option><option>Certification</option><option>Release</option><option>Experience</option></select></label>
+          <label>Date<input type="date" value={milestoneDate} onChange={e=>setMilestoneDate(e.target.value)} required/></label>
+          <label>Evidence URL<input type="url" value={milestoneEvidence} onChange={e=>setMilestoneEvidence(e.target.value)} placeholder="https://…"/></label>
+          <button disabled={busy}>Save milestone <VscArrowRight /></button>
+        </form>
+        {milestones.length===0?<p className={styles.empty}>No milestones added yet.</p>:<div className={styles.rows}>{milestones.map(item=><div className={styles.manageRow} key={item.id}><div className={styles.manageInfo}><strong>{item.title}</strong><small>{item.category} · {item.occurred_at} · {item.description}</small></div><div className={styles.manageActions}><span className={styles.status}>{item.published?'PUBLISHED':'DRAFT'}</span><button onClick={()=>void updateMilestone(item.id,!item.published)}>{item.published?'Unpublish':'Publish'}</button><button onClick={()=>void deleteMilestone(item.id)}>Delete</button></div></div>)}</div>}
       </section>
       <section className={styles.panel}>
         <div className={styles.panelHead}><h2>Contact inbox</h2><span>PRIVATE MESSAGES</span></div>
