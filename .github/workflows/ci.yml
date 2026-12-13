@@ -1,0 +1,35 @@
+name: Portfolio CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/developer-ecosystem-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Prepare GitHub profile snapshot for static build
+        run: |
+          if [ ! -s public/github-data.json ]; then
+            printf '%s\n' '{"calendar":{"totalContributions":0,"weeks":[]},"user":{"login":"pyatrick666","avatar_url":"","public_repos":0,"followers":0},"repos":[]}' > public/github-data.json
+          fi
+      - name: Build static site
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://drsetjcseofzsrjfjlut.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_fHoloXsDassF3-NEPsEkTQ_TtIY3L8K
+        run: npm run build
