@@ -73,10 +73,10 @@ export default function PortfolioAssistant() {
         <span className={styles.eyebrow}>ASK THE PORTFOLIO</span>
         <h2>Meet the AI assistant.</h2>
         <p>Get quick, grounded answers about Pratik’s work, projects, skills and opportunities.</p>
-        <div className={styles.assistantMeta}><span><i /> Portfolio knowledge</span><span>Available 24/7</span></div>
+        <div className={styles.assistantMeta}><span><i /> Portfolio knowledge</span><span>Grounded answers</span></div>
       </div>
       <div className={styles.chat}>
-        <div className={styles.chatHead}><span className={styles.botIcon}><VscRobot /></span><div><strong>Pratik’s AI assistant</strong><small><i /> Online · Portfolio guide</small></div><VscSparkle className={styles.sparkle} /></div>
+        <div className={styles.chatHead}><span className={styles.botIcon}><VscRobot /></span><div><strong>Pratik’s AI assistant</strong><small><i /> Portfolio guide · Published information</small></div><VscSparkle className={styles.sparkle} /></div>
         <div className={styles.transcript} aria-live="polite">
           {messages.map((message, index) => <div className={message.role === 'user' ? styles.userMessage : styles.assistantMessage} key={index}>
             {message.role === 'assistant' && <VscRobot />}
