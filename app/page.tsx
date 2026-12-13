@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { VscArrowRight, VscGithub, VscMail, VscCircleFilled } from 'react-icons/vsc';
+import { VscArrowRight, VscGithub, VscMail, VscCircleFilled, VscFilePdf } from 'react-icons/vsc';
 import styles from '@/styles/HomePage.module.css';
 
 export default function HomePage() {
@@ -37,6 +37,26 @@ export default function HomePage() {
             <Link href="/ecosystem" className={styles.secondaryAction}><span>Developer Ecosystem</span><VscArrowRight size={16} /></Link>
             <Link href="/contact" className={styles.secondaryAction}><span>Contact Me</span></Link>
           </div>
+          <section className={styles.resumeSection} aria-labelledby="resume-heading">
+            <div className={styles.resumeCopy}>
+              <p className={styles.eyebrow}>Career profile</p>
+              <h2 id="resume-heading" className={styles.resumeHeading}>Resume</h2>
+              <p className={styles.resumeDescription}>
+                Explore my education, technical skills, projects and experience in a concise, recruiter-friendly document.
+              </p>
+            </div>
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.resumeAction}
+              aria-label="View Pratik Poudel's resume in a new tab"
+            >
+              <VscFilePdf size={18} />
+              <span>View Resume</span>
+              <VscArrowRight size={16} />
+            </a>
+          </section>
           <div className={styles.links}>
             <a href="https://github.com/pyatrick666" target="_blank" rel="noopener noreferrer" className={styles.link}><VscGithub size={16} /><span>GitHub</span></a>
             <span className={styles.linkSeparator}>/</span>
