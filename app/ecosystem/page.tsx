@@ -98,17 +98,17 @@ export default function EcosystemPage() {
         })}</div>
       </section>}
       {publishedSkills.length > 0 && <section className={styles.section}>
-        <div className={styles.sectionHead}><div><p className={styles.kicker}>03 / SKILL MAP</p><h2>Skills with a clear status</h2></div><span className={styles.muted}>Published from the private Studio</span></div>
+        <div className={styles.sectionHead}><div><p className={styles.kicker}>04 / SKILL MAP</p><h2>Skills with a clear status</h2></div><span className={styles.muted}>Published from the private Studio</span></div>
         <div className={styles.skillGroups}>{Array.from(new Set(publishedSkills.map(skill=>skill.category))).map(category=><div className={styles.skillGroup} key={category}><h3>{category}</h3><div className={styles.skillChips}>{publishedSkills.filter(skill=>skill.category===category).map(skill=><span className={styles.skillChip} key={skill.id}>{skill.name}<small>{skill.status}</small></span>)}</div></div>)}</div>
       </section>}
 
       {publishedMilestones.length > 0 && <section className={styles.section}>
-        <div className={styles.sectionHead}><div><p className={styles.kicker}>04 / MILESTONES</p><h2>Progress over time</h2></div><span className={styles.muted}>Published updates and achievements</span></div>
+        <div className={styles.sectionHead}><div><p className={styles.kicker}>05 / MILESTONES</p><h2>Progress over time</h2></div><span className={styles.muted}>Published updates and achievements</span></div>
         <div className={styles.milestoneList}>{publishedMilestones.map(item=><article className={styles.milestone} key={item.id}><div className={styles.milestoneDate}>{new Date(`${item.occurred_at}T00:00:00`).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}</div><div><span className={styles.milestoneCategory}>{item.category}</span><h3>{item.title}</h3><p>{item.description}</p>{item.evidence_url && <a href={item.evidence_url} target="_blank" rel="noreferrer">View evidence <VscArrowRight /></a>}</div></article>)}</div>
       </section>}
       <section className={styles.bottomGrid}>
-        <div className={styles.noteCard}><p className={styles.kicker}>05 / CURRENT DIRECTION</p><h2>Learning by building, not collecting badges.</h2><p>My current coursework includes Database Development and DevOps & Agile Development. I’m using projects to turn concepts into practical experience and keeping the difference between demonstrated skills and active learning clear.</p><Link href="/about" className={styles.textLink}>More about my background <VscArrowRight /></Link></div>
-        <div className={styles.contactCard}><VscTerminal className={styles.contactIcon} /><p className={styles.kicker}>06 / LET’S CONNECT</p><h2>Have a useful problem to solve?</h2><p>I’m open to internship opportunities, team projects and professional connections.</p><a href="mailto:pyatrick666@gmail.com?subject=Developer%20Ecosystem%20Enquiry" className={styles.primary}>Start a conversation <VscArrowRight /></a></div>
+        <div className={styles.noteCard}><p className={styles.kicker}>06 / CURRENT DIRECTION</p><h2>Learning by building, not collecting badges.</h2><p>My current coursework includes Database Development and DevOps & Agile Development. I’m using projects to turn concepts into practical experience and keeping the difference between demonstrated skills and active learning clear.</p><Link href="/about" className={styles.textLink}>More about my background <VscArrowRight /></Link></div>
+        <div className={styles.contactCard}><VscTerminal className={styles.contactIcon} /><p className={styles.kicker}>07 / LET’S CONNECT</p><h2>Have a useful problem to solve?</h2><p>I’m open to internship opportunities, team projects and professional connections.</p><a href="mailto:pyatrick666@gmail.com?subject=Developer%20Ecosystem%20Enquiry" className={styles.primary}>Start a conversation <VscArrowRight /></a></div>
       </section>
       <footer className={styles.footer}><span>© {new Date().getFullYear()} Pratik Poudel</span><span><VscGlobe /> pratikpoudel.info.np</span><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer">Open source work <VscArrowRight /></a></footer>
     </main>
