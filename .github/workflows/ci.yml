@@ -26,6 +26,11 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Report dependency security audit
+        run: |
+          npm audit --json > /tmp/portfolio-npm-audit.json || true
+          node -e "const a=require('/tmp/portfolio-npm-audit.json'); const v=a.vulnerabilities||{}; console.log(JSON.stringify({summary:a.metadata?.vulnerabilities, packages:Object.entries(v).map(([name,item])=>({name,severity:item.severity,direct:item.isDirect,range:item.range,fixAvailable:item.fixAvailable})).slice(0,25)},null,2))"
+
       - name: Lint source
         run: npm run lint
       - name: Type-check TypeScript
