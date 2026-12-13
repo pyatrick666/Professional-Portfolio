@@ -9,7 +9,8 @@ import styles from '@/styles/StudioPage.module.css';
 
 type ProjectRow = { id: string; title: string; slug: string; status: string; summary: string; description: string; repository_url: string | null; demo_url: string | null; featured: boolean };
 type SkillRow = { id: string; name: string; category: string; status: string; published: boolean };
-type MessageRow = { id: string; name: string; email: string; opportunity: string | null; message: string; status: string; created_at: string };
+type MessageStatus = 'new' | 'reviewing' | 'replied' | 'archived';
+type MessageRow = { id: string; name: string; email: string; phone: string | null; organization: string | null; opportunity: string | null; message: string; status: MessageStatus; created_at: string };
 type MediaRow = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
 type AboutSetting = { name: string; role: string; location: string; githubUrl: string; contactUrl: string; intro: string[]; education: { period: string; qualification: string; institution: string; note?: string }[]; skills: { category: string; items: string[] }[]; focus: string };
 type ContactSetting = { title: string; subtitle: string; email: string; opportunityTitle: string; opportunityDescription: string; socials: { social: string; link: string; href: string }[]; formLabels: Record<string,string>; opportunityOptions: {value:string;label:string}[]; submitLabel: string; privacyNote: string; successMessage: string };
@@ -78,7 +79,7 @@ export default function StudioPage() {
     const [projectResult, skillResult, messageResult, mediaResult, aboutResult, contactResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,description,repository_url,demo_url,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
-      supabase.from('contact_messages').select('id,name,email,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(20),
+      supabase.from('contact_messages').select('id,name,email,phone,organization,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(100),
       supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
       supabase.from('site_settings').select('value').eq('key', 'about_page').maybeSingle(),
       supabase.from('site_settings').select('value').eq('key', 'contact_page').maybeSingle(),
@@ -252,10 +253,10 @@ export default function StudioPage() {
     if (!error) await loadData();
   };
 
-  const updateMessage = async (id: string, status: string) => {
+  const updateMessage = async (id: string, status: MessageStatus) => {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
-    const { error } = await supabase.from('contact_messages').update({ status, reviewed_at: new Date().toISOString() }).eq('id', id);
+    const { error } = await supabase.from('contact_messages').update({ status, reviewed_at: status === 'new' ? null : new Date().toISOString() }).eq('id', id);
     setNotice(error ? 'Unable to update this message.' : 'Message status updated.');
     if (!error) await loadData();
   };
@@ -296,7 +297,7 @@ export default function StudioPage() {
 
   const downloadMessagesCsv = () => {
     const escapeCsv = (value: string) => `"${String(value ?? '').replace(/"/g, '""')}"`;
-    const rows = [['Name','Email','Opportunity','Message','Status','Received'], ...messages.map(item => [item.name,item.email,item.opportunity ?? '',item.message,item.status,item.created_at])];
+    const rows = [['Name','Email','Phone','Organization','Opportunity','Message','Status','Received'], ...messages.map(item => [item.name,item.email,item.phone ?? '',item.organization ?? '',item.opportunity ?? '',item.message,item.status,item.created_at])];
     const csv = rows.map(row => row.map(escapeCsv).join(',')).join('\\r\\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const anchor = document.createElement('a');
@@ -426,7 +427,7 @@ export default function StudioPage() {
       <section className={styles.panel}>
         <div className={styles.panelHead}><h2>Contact inbox</h2><div className={styles.panelTools}><span>PRIVATE MESSAGES</span><button type="button" onClick={downloadMessagesCsv} disabled={!messages.length}>Export CSV</button></div></div>
         <div className={styles.inboxFilters}><input value={messageQuery} onChange={event=>setMessageQuery(event.target.value)} placeholder="Search name, email or message…" aria-label="Search enquiries"/><select value={messageFilter} onChange={event=>setMessageFilter(event.target.value)} aria-label="Filter enquiries"><option value="all">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="replied">Replied</option><option value="archived">Archived</option></select></div>
-        {messages.length===0?<p className={styles.empty}>No enquiries received yet.</p>:filteredMessages.length===0?<p className={styles.empty}>No enquiries match this search.</p>:<div className={styles.messageList}>{filteredMessages.map(message=><article className={styles.message} key={message.id}><div className={styles.messageTop}><div><strong>{message.name}</strong><a href={`mailto:${message.email}`}>{message.email}</a></div><span className={styles.status}>{message.status}</span></div><p className={styles.messageMeta}>{message.opportunity ?? 'General enquiry'} · {new Date(message.created_at).toLocaleString()}</p><p className={styles.messageBody}>{message.message}</p><div className={styles.messageActions}><button onClick={()=>void updateMessage(message.id,'reviewing')}>Mark reviewing</button><button onClick={()=>void updateMessage(message.id,'replied')}>Mark replied</button><button onClick={()=>void updateMessage(message.id,'archived')}>Archive</button></div></article>)}</div>}
+        {messages.length===0?<p className={styles.empty}>No enquiries received yet.</p>:filteredMessages.length===0?<p className={styles.empty}>No enquiries match this search.</p>:<div className={styles.messageList}>{filteredMessages.map(message=><article className={styles.message} key={message.id}><div className={styles.messageTop}><div><strong>{message.name}</strong><a href={`mailto:${message.email}?subject=${encodeURIComponent('Re: your portfolio enquiry')}`}>{message.email}</a>{message.phone && <small>Phone: {message.phone}</small>}{message.organization && <small>Organization: {message.organization}</small>}</div><span className={styles.status}>{message.status}</span></div><p className={styles.messageMeta}>{message.opportunity ?? 'General enquiry'} · {new Date(message.created_at).toLocaleString()}</p><p className={styles.messageBody}>{message.message}</p><div className={styles.messageActions}><button onClick={()=>void updateMessage(message.id,'new')}>Mark new</button><button onClick={()=>void updateMessage(message.id,'reviewing')}>Mark reviewing</button><button onClick={()=>void updateMessage(message.id,'replied')}>Mark replied</button><button onClick={()=>void updateMessage(message.id,'archived')}>Archive</button></div></article>)}</div>}
       </section>
       <footer className={styles.studioFooter}><span>Protected by Supabase Auth + PostgreSQL RLS</span><Link href="/ecosystem">View public ecosystem <VscArrowRight /></Link></footer>
     </main>
