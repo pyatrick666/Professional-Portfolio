@@ -81,6 +81,8 @@ export default function StudioPage() {
     setLoading(false);
   }, [router]);
 
+  // Initial authenticated data loading is an external async synchronization.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void loadData(); }, [loadData]);
 
   const addProject = async (event: React.FormEvent<HTMLFormElement>) => {
