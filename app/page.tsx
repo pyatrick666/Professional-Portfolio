@@ -9,7 +9,6 @@ import {
 } from 'react-icons/vsc';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/EcosystemPage.module.css';
-import PortfolioAssistant from '@/components/PortfolioAssistant';
 
 const workspaces = [
   { icon: VscCode, title: 'Full-stack studio', tag: 'BUILD', copy: 'Web applications, APIs, databases and practical product experiments.', href: '/projects', tone: 'blue' },
@@ -73,7 +72,6 @@ export default function HomePage() {
           <a href="#workspaces">Focus</a>
           <a href="#projects">Projects</a>
           <a href="#skills">Skills</a>
-          <a href="#assistant">AI assistant</a>
           <a href="#contact">Contact</a>
         </nav>
       </header>
@@ -111,8 +109,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <section className={styles.section} id="assistant"><PortfolioAssistant /></section>
 
       <section className={styles.section} id="workspaces">
         <div className={styles.sectionHead}><div><p className={styles.kicker}>01 / WORKSPACES</p><h2>Four areas of exploration</h2></div><span className={styles.muted}>A balanced technical focus</span></div>
