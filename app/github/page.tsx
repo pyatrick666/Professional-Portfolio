@@ -66,6 +66,8 @@ export default function GithubPage() {
 
   useEffect(() => {
     document.title = 'GitHub | Pratik Poudel';
+    // This effect intentionally starts an async refresh on mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refreshGithubData(true);
 
     const interval = window.setInterval(() => {
