@@ -71,5 +71,5 @@ The allowlisted administrator account has already been provisioned in Supabase A
 - Only allowlisted administrators can manage portfolio content.
 - Contact messages are private; the browser cannot insert them directly.
 - Storage uploads, object listing, and deletion require administrator membership. Public media downloads work because the bucket is public; never upload private or sensitive files there.
-- The Supabase security advisor currently reports leaked-password protection disabled. Enable it in Authentication → Settings → Password Security before launch.
+- The Supabase security advisor currently reports leaked-password protection disabled. Supabase documents this feature as available on the Pro plan and above. If this project remains on Free, this warning cannot be cleared without a plan upgrade; do not upgrade or incur billing without an explicit decision. Use a strong unique administrator password and MFA where available.
 - AI provider keys and other privileged credentials must stay in Edge Function secrets.
