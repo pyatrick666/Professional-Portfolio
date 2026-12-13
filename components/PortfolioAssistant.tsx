@@ -23,7 +23,6 @@ export default function PortfolioAssistant() {
   const [question, setQuestion] = useState('');
   const [sending, setSending] = useState(false);
   const [enabled, setEnabled] = useState(true);
-  const [greeting, setGreeting] = useState(defaultGreeting);
   const [error, setError] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -34,7 +33,7 @@ export default function PortfolioAssistant() {
       .then(({ data }) => {
         const value = data?.value as { enabled?: boolean; greeting?: string } | null;
         if (typeof value?.enabled === 'boolean') setEnabled(value.enabled);
-        if (typeof value?.greeting === 'string' && value.greeting.trim()) { setGreeting(value.greeting); setMessages(current => current.length === 1 && current[0].role === 'assistant' ? [{ role: 'assistant', content: value.greeting! }] : current); }
+        if (typeof value?.greeting === 'string' && value.greeting.trim()) setMessages(current => current.length === 1 && current[0].role === 'assistant' ? [{ role: 'assistant', content: value.greeting! }] : current);
       });
   }, []);
 
