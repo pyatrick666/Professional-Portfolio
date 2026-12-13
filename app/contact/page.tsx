@@ -1,18 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Metadata } from 'next';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 import ContactCode from '@/components/ContactCode';
 import OpportunityForm from '@/components/OpportunityForm';
-import { ContactSocial } from '@/components/ContactCode';
+import type { ContactSocial } from '@/components/ContactCode';
 
 import styles from '@/styles/ContactPage.module.css';
-
-export const metadata: Metadata = {
-  title: 'Contact',
-};
 
 type ContactContent = { title: string; subtitle: string; email: string; opportunityTitle: string; opportunityDescription: string; socials: ContactSocial[] };
 const fallbackContact: ContactContent = {
