@@ -28,7 +28,8 @@ If future features require server-side rendering, private server routes or long-
 
 ## Public routes
 
-- `/` — homepage
+- `/` — VS Code-inspired public homepage
+- `/ecosystem` — developer command center overview
 - `/about` — profile and education
 - `/projects` — project directory
 - `/projects/[slug]` — case study (static paths must be exported)
@@ -65,7 +66,7 @@ The initial migration creates:
 - `contact_messages`
 - `site_settings`
 
-It also creates the `portfolio-media` storage bucket, update timestamps, indexes and RLS policies. Contact messages have no anonymous direct-insert policy; a validated Edge Function must handle public submissions.
+It also creates the `portfolio-media` storage bucket, update timestamps, indexes and RLS policies. Contact messages have no anonymous direct-insert policy. A second migration adds hashed-IP rate limiting, and the deployed `contact-submit` Edge Function validates public submissions before writing with server-side credentials.
 
 ## Security model
 
