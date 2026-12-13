@@ -23,6 +23,8 @@ export default function StudioPage() {
   const [projectTitle, setProjectTitle] = useState('');
   const [projectSlug, setProjectSlug] = useState('');
   const [projectSummary, setProjectSummary] = useState('');
+  const [projectRepository, setProjectRepository] = useState('');
+  const [projectDemo, setProjectDemo] = useState('');
   const [skillName, setSkillName] = useState('');
   const [skillCategory, setSkillCategory] = useState('Development');
   const [busy, setBusy] = useState(false);
@@ -56,10 +58,10 @@ export default function StudioPage() {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     setBusy(true); setNotice('');
-    const { error } = await supabase.from('projects').insert({ title: projectTitle.trim(), slug: projectSlug.trim(), summary: projectSummary.trim(), description: '', status: 'draft' });
+    const { error } = await supabase.from('projects').insert({ title: projectTitle.trim(), slug: projectSlug.trim(), summary: projectSummary.trim(), description: '', repository_url: projectRepository.trim() || null, demo_url: projectDemo.trim() || null, status: 'draft' });
     setBusy(false);
     if (error) { setNotice(error.message.includes('projects_slug_format') ? 'Use a lowercase URL slug with hyphens only.' : error.message); return; }
-    setProjectTitle(''); setProjectSlug(''); setProjectSummary(''); setNotice('Draft project created.'); await loadData();
+    setProjectTitle(''); setProjectSlug(''); setProjectSummary(''); setProjectRepository(''); setProjectDemo(''); setNotice('Draft project created.'); await loadData();
   };
 
   const addSkill = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -131,6 +133,8 @@ export default function StudioPage() {
             <label>Project title<input value={projectTitle} onChange={e=>setProjectTitle(e.target.value)} required maxLength={120}/></label>
             <label>URL slug<input value={projectSlug} onChange={e=>setProjectSlug(e.target.value)} onBlur={()=>setProjectSlug(v=>v.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))} required pattern="[a-z0-9]+(-[a-z0-9]+)*"/></label>
             <label>Short summary<textarea value={projectSummary} onChange={e=>setProjectSummary(e.target.value)} required maxLength={500}/></label>
+            <label>Repository URL<input type="url" value={projectRepository} onChange={e=>setProjectRepository(e.target.value)} placeholder="https://github.com/username/repository"/></label>
+            <label>Live demo URL<input type="url" value={projectDemo} onChange={e=>setProjectDemo(e.target.value)} placeholder="https://your-project.example"/></label>
             <button disabled={busy}>Save draft <VscArrowRight /></button>
           </form>
         </article>
