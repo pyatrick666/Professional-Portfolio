@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { VscArrowRight, VscSignOut, VscRefresh, VscBriefcase, VscSymbolClass, VscMail, VscShield } from 'react-icons/vsc';
+import { VscArrowRight, VscSignOut, VscRefresh, VscBriefcase, VscSymbolClass, VscMail, VscShield, VscBell } from 'react-icons/vsc';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/StudioPage.module.css';
 
@@ -11,7 +11,6 @@ type ProjectRow = { id: string; title: string; slug: string; status: string; sum
 type SkillRow = { id: string; name: string; category: string; status: string; published: boolean };
 type MessageRow = { id: string; name: string; email: string; opportunity: string | null; message: string; status: string; created_at: string };
 type MediaRow = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
-type MilestoneRow = { id: string; title: string; description: string; category: string; occurred_at: string; evidence_url: string | null; published: boolean };
 
 export default function StudioPage() {
   const router = useRouter();
@@ -25,18 +24,6 @@ export default function StudioPage() {
   const [mediaProjectId, setMediaProjectId] = useState('');
   const [mediaAlt, setMediaAlt] = useState('');
   const [mediaFile, setMediaFile] = useState<File | null>(null);
-  const [milestones, setMilestones] = useState<MilestoneRow[]>([]);
-  const [milestoneTitle, setMilestoneTitle] = useState('');
-  const [milestoneDescription, setMilestoneDescription] = useState('');
-  const [milestoneCategory, setMilestoneCategory] = useState('Project');
-  const [milestoneDate, setMilestoneDate] = useState(() => { const date = new Date(); return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,10); });
-  const [milestoneEvidence, setMilestoneEvidence] = useState('');
-  const [editingMilestoneId, setEditingMilestoneId] = useState('');
-  const [editMilestoneTitle, setEditMilestoneTitle] = useState('');
-  const [editMilestoneDescription, setEditMilestoneDescription] = useState('');
-  const [editMilestoneCategory, setEditMilestoneCategory] = useState('Project');
-  const [editMilestoneDate, setEditMilestoneDate] = useState('');
-  const [editMilestoneEvidence, setEditMilestoneEvidence] = useState('');
   const [notice, setNotice] = useState('');
   const [projectTitle, setProjectTitle] = useState('');
   const [projectSlug, setProjectSlug] = useState('');
@@ -53,6 +40,10 @@ export default function StudioPage() {
   const [skillName, setSkillName] = useState('');
   const [skillCategory, setSkillCategory] = useState('Development');
   const [busy, setBusy] = useState(false);
+  const [assistantEnabled, setAssistantEnabled] = useState(true);
+  const [assistantGreeting, setAssistantGreeting] = useState('Hi! I’m Pratik’s portfolio assistant. Ask me about his projects, skills, education or internship availability.');
+  const [messageQuery, setMessageQuery] = useState('');
+  const [messageFilter, setMessageFilter] = useState('all');
 
   const loadData = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
@@ -64,19 +55,21 @@ export default function StudioPage() {
     const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
-    const [projectResult, skillResult, messageResult, mediaResult, milestoneResult] = await Promise.all([
+    const [projectResult, skillResult, messageResult, mediaResult, settingsResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,description,repository_url,demo_url,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
       supabase.from('contact_messages').select('id,name,email,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(20),
       supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
-      supabase.from('milestones').select('id,title,description,category,occurred_at,evidence_url,published').order('occurred_at', { ascending: false }).limit(100),
+      supabase.from('site_settings').select('value').eq('key', 'portfolio_assistant').maybeSingle(),
     ]);
-    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error || milestoneResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
+    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error || settingsResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
     setProjects(projectResult.data ?? []);
     setSkills(skillResult.data ?? []);
     setMessages(messageResult.data ?? []);
     setMedia(mediaResult.data ?? []);
-    setMilestones(milestoneResult.data ?? []);
+    const assistantSettings = settingsResult.data?.value as { enabled?: boolean; greeting?: string } | null;
+    if (typeof assistantSettings?.enabled === 'boolean') setAssistantEnabled(assistantSettings.enabled);
+    if (typeof assistantSettings?.greeting === 'string') setAssistantGreeting(assistantSettings.greeting);
     if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
     setLoading(false);
   }, [router]);
@@ -197,60 +190,36 @@ export default function StudioPage() {
   };
 
 
-  const addMilestone = async (event: React.FormEvent<HTMLFormElement>) => {
+  const saveAssistantSettings = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     setBusy(true); setNotice('');
-    const { error } = await supabase.from('milestones').insert({
-      title: milestoneTitle.trim(), description: milestoneDescription.trim(),
-      category: milestoneCategory, occurred_at: milestoneDate,
-      evidence_url: milestoneEvidence.trim() || null, published: false,
-    });
+    const { error } = await supabase.from('site_settings').upsert({
+      key: 'portfolio_assistant',
+      value: { enabled: assistantEnabled, greeting: assistantGreeting.trim() },
+      is_public: true,
+    }, { onConflict: 'key' });
     setBusy(false);
-    if (error) { setNotice(error.message); return; }
-    setMilestoneTitle(''); setMilestoneDescription(''); setMilestoneEvidence('');
-    setNotice('Milestone saved as an unpublished draft.');
-    await loadData();
+    setNotice(error ? `Unable to save assistant settings: ${error.message}` : 'Public AI assistant settings saved.');
   };
 
-  const beginMilestoneEdit = (item: MilestoneRow) => {
-    setEditingMilestoneId(item.id); setEditMilestoneTitle(item.title);
-    setEditMilestoneDescription(item.description); setEditMilestoneCategory(item.category);
-    setEditMilestoneDate(item.occurred_at); setEditMilestoneEvidence(item.evidence_url ?? '');
+  const downloadMessagesCsv = () => {
+    const escapeCsv = (value: string) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const rows = [['Name','Email','Opportunity','Message','Status','Received'], ...messages.map(item => [item.name,item.email,item.opportunity ?? '',item.message,item.status,item.created_at])];
+    const csv = rows.map(row => row.map(escapeCsv).join(',')).join('\\r\\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = 'portfolio-enquiries.csv'; anchor.click();
+    URL.revokeObjectURL(url);
   };
 
-  const saveMilestoneEdit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase || !editingMilestoneId) return;
-    setBusy(true); setNotice('');
-    const { error } = await supabase.from('milestones').update({
-      title: editMilestoneTitle.trim(), description: editMilestoneDescription.trim(),
-      category: editMilestoneCategory, occurred_at: editMilestoneDate,
-      evidence_url: editMilestoneEvidence.trim() || null,
-    }).eq('id', editingMilestoneId);
-    setBusy(false);
-    if (error) { setNotice(error.message); return; }
-    setEditingMilestoneId(''); setNotice('Milestone details saved.'); await loadData();
-  };
-
-  const updateMilestone = async (id: string, published: boolean) => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const { error } = await supabase.from('milestones').update({ published }).eq('id', id);
-    setNotice(error ? 'Unable to update this milestone.' : 'Milestone updated.');
-    if (!error) await loadData();
-  };
-
-  const deleteMilestone = async (id: string) => {
-    if (!window.confirm('Delete this milestone?')) return;
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const { error } = await supabase.from('milestones').delete().eq('id', id);
-    setNotice(error ? 'Unable to delete this milestone.' : 'Milestone deleted.');
-    if (!error) await loadData();
-  };
+  const filteredMessages = messages.filter(item => {
+    const matchesStatus = messageFilter === 'all' || item.status === messageFilter;
+    const term = messageQuery.trim().toLowerCase();
+    const matchesText = !term || [item.name,item.email,item.opportunity ?? '',item.message].some(value => value.toLowerCase().includes(term));
+    return matchesStatus && matchesText;
+  });
 
   const signOut = async () => {
     const supabase = getSupabaseBrowserClient();
@@ -269,6 +238,7 @@ export default function StudioPage() {
         <article><VscBriefcase /><span>Projects</span><strong>{projects.length}</strong><small>Recent records</small></article>
         <article><VscSymbolClass /><span>Skills</span><strong>{skills.length}</strong><small>Tracked skills</small></article>
         <article><VscMail /><span>Messages</span><strong>{messages.length}</strong><small>Recent enquiries</small></article>
+        <article><VscBell /><span>New enquiries</span><strong>{messages.filter(message=>message.status==='new').length}</strong><small>Awaiting your review</small></article>
       </section>
       <section className={styles.adminGrid}>
         <article className={styles.panel}>
@@ -326,30 +296,18 @@ export default function StudioPage() {
       </section>
 
       <section className={styles.panel}>
-        <div className={styles.panelHead}><h2>Milestone timeline</h2><span>{milestones.length} RECORDS</span></div>
-        <p className={styles.hint}>Track project launches, coursework milestones, releases and other verifiable progress. New entries stay private until published.</p>
-        <form onSubmit={addMilestone} className={styles.form}>
-          <label>Milestone title<input value={milestoneTitle} onChange={e=>setMilestoneTitle(e.target.value)} required maxLength={120}/></label>
-          <label>Description<textarea value={milestoneDescription} onChange={e=>setMilestoneDescription(e.target.value)} maxLength={500}/></label>
-          <label>Category<select value={milestoneCategory} onChange={e=>setMilestoneCategory(e.target.value)}><option>Project</option><option>Education</option><option>Certification</option><option>Release</option><option>Experience</option></select></label>
-          <label>Date<input type="date" value={milestoneDate} onChange={e=>setMilestoneDate(e.target.value)} required/></label>
-          <label>Evidence URL<input type="url" value={milestoneEvidence} onChange={e=>setMilestoneEvidence(e.target.value)} placeholder="https://…"/></label>
-          <button disabled={busy}>Save milestone <VscArrowRight /></button>
+        <div className={styles.panelHead}><h2>Public AI assistant</h2><span>HOMEPAGE CONTROL</span></div>
+        <p className={styles.hint}>Control whether visitors can use the portfolio assistant and edit its welcome message. AI replies require the private provider key to be configured in Supabase Edge Function secrets.</p>
+        <form onSubmit={saveAssistantSettings} className={styles.form}>
+          <label className={styles.toggleLabel}><input type="checkbox" checked={assistantEnabled} onChange={event=>setAssistantEnabled(event.target.checked)}/> Show the assistant on the public homepage</label>
+          <label>Welcome message<textarea value={assistantGreeting} onChange={event=>setAssistantGreeting(event.target.value)} required maxLength={300}/></label>
+          <button disabled={busy}>Save assistant settings <VscArrowRight /></button>
         </form>
-        {editingMilestoneId && <form onSubmit={saveMilestoneEdit} className={styles.form}>
-          <div className={styles.panelHead}><h3>Edit milestone</h3><button type="button" onClick={()=>setEditingMilestoneId('')}>Cancel</button></div>
-          <label>Title<input value={editMilestoneTitle} onChange={e=>setEditMilestoneTitle(e.target.value)} required maxLength={120}/></label>
-          <label>Description<textarea value={editMilestoneDescription} onChange={e=>setEditMilestoneDescription(e.target.value)} maxLength={500}/></label>
-          <label>Category<select value={editMilestoneCategory} onChange={e=>setEditMilestoneCategory(e.target.value)}><option>Project</option><option>Education</option><option>Certification</option><option>Release</option><option>Experience</option></select></label>
-          <label>Date<input type="date" value={editMilestoneDate} onChange={e=>setEditMilestoneDate(e.target.value)} required/></label>
-          <label>Evidence URL<input type="url" value={editMilestoneEvidence} onChange={e=>setEditMilestoneEvidence(e.target.value)} placeholder="https://…"/></label>
-          <button disabled={busy}>Save milestone changes <VscArrowRight /></button>
-        </form>}
-        {milestones.length===0?<p className={styles.empty}>No milestones added yet.</p>:<div className={styles.rows}>{milestones.map(item=><div className={styles.manageRow} key={item.id}><div className={styles.manageInfo}><strong>{item.title}</strong><small>{item.category} · {item.occurred_at} · {item.description}</small></div><div className={styles.manageActions}><span className={styles.status}>{item.published?'PUBLISHED':'DRAFT'}</span><button onClick={()=>beginMilestoneEdit(item)}>Edit</button><button onClick={()=>void updateMilestone(item.id,!item.published)}>{item.published?'Unpublish':'Publish'}</button><button onClick={()=>void deleteMilestone(item.id)}>Delete</button></div></div>)}</div>}
       </section>
       <section className={styles.panel}>
-        <div className={styles.panelHead}><h2>Contact inbox</h2><span>PRIVATE MESSAGES</span></div>
-        {messages.length===0?<p className={styles.empty}>No enquiries received yet.</p>:<div className={styles.messageList}>{messages.map(message=><article className={styles.message} key={message.id}><div className={styles.messageTop}><div><strong>{message.name}</strong><a href={`mailto:${message.email}`}>{message.email}</a></div><span className={styles.status}>{message.status}</span></div><p className={styles.messageMeta}>{message.opportunity ?? 'General enquiry'} · {new Date(message.created_at).toLocaleString()}</p><p className={styles.messageBody}>{message.message}</p><div className={styles.messageActions}><button onClick={()=>void updateMessage(message.id,'reviewing')}>Mark reviewing</button><button onClick={()=>void updateMessage(message.id,'replied')}>Mark replied</button><button onClick={()=>void updateMessage(message.id,'archived')}>Archive</button></div></article>)}</div>}
+        <div className={styles.panelHead}><h2>Contact inbox</h2><div className={styles.panelTools}><span>PRIVATE MESSAGES</span><button type="button" onClick={downloadMessagesCsv} disabled={!messages.length}>Export CSV</button></div></div>
+        <div className={styles.inboxFilters}><input value={messageQuery} onChange={event=>setMessageQuery(event.target.value)} placeholder="Search name, email or message…" aria-label="Search enquiries"/><select value={messageFilter} onChange={event=>setMessageFilter(event.target.value)} aria-label="Filter enquiries"><option value="all">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="replied">Replied</option><option value="archived">Archived</option></select></div>
+        {messages.length===0?<p className={styles.empty}>No enquiries received yet.</p>:filteredMessages.length===0?<p className={styles.empty}>No enquiries match this search.</p>:<div className={styles.messageList}>{filteredMessages.map(message=><article className={styles.message} key={message.id}><div className={styles.messageTop}><div><strong>{message.name}</strong><a href={`mailto:${message.email}`}>{message.email}</a></div><span className={styles.status}>{message.status}</span></div><p className={styles.messageMeta}>{message.opportunity ?? 'General enquiry'} · {new Date(message.created_at).toLocaleString()}</p><p className={styles.messageBody}>{message.message}</p><div className={styles.messageActions}><button onClick={()=>void updateMessage(message.id,'reviewing')}>Mark reviewing</button><button onClick={()=>void updateMessage(message.id,'replied')}>Mark replied</button><button onClick={()=>void updateMessage(message.id,'archived')}>Archive</button></div></article>)}</div>}
       </section>
       <footer className={styles.studioFooter}><span>Protected by Supabase Auth + PostgreSQL RLS</span><Link href="/ecosystem">View public ecosystem <VscArrowRight /></Link></footer>
     </main>

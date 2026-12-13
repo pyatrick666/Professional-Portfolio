@@ -2,3 +2,40 @@
 .projectInfo{flex-direction:row;align-items:center;gap:13px}.projectThumb{width:76px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--border-color);flex:0 0 auto}.projectText{display:flex;flex-direction:column;gap:5px;min-width:0}.milestoneList{border-left:1px solid var(--border-color);margin-left:7px;padding-left:24px;display:grid;gap:22px}.milestone{display:grid;grid-template-columns:145px 1fr;gap:20px;position:relative}.milestone:before{content:'';position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent-color);left:-29px;top:5px;box-shadow:0 0 0 4px var(--main-bg)}.milestoneDate{font:11px var(--font-mono);color:var(--secondary-text)}.milestoneCategory{font:9px var(--font-mono);letter-spacing:.1em;color:var(--accent-color);text-transform:uppercase}.milestone h3{font-size:15px;margin:5px 0}.milestone p{font-size:12px;line-height:1.7;color:var(--secondary-text);margin:0}.milestone a{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:11px;color:var(--accent-color);text-decoration:none}@media(max-width:700px){.milestone{grid-template-columns:1fr;gap:5px}.projectThumb{width:60px;height:48px}.milestoneList{padding-left:19px}.milestone:before{left:-24px}}
 
 .mediaGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.mediaCard{min-width:0;border:1px solid var(--border-color);border-radius:9px;overflow:hidden;background:rgba(255,255,255,.02)}.mediaFrame{aspect-ratio:16/10;background:rgba(0,0,0,.2);overflow:hidden}.mediaFrame img,.mediaFrame video{display:block;width:100%;height:100%;object-fit:cover}.mediaCaption{padding:12px}.mediaCaption strong{font-size:12px}.mediaCaption p{font-size:11px;line-height:1.6;color:var(--secondary-text);margin:5px 0 0}@media(max-width:760px){.mediaGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.mediaGrid{grid-template-columns:1fr}}
+
+
+/* Unified portfolio identity and primary navigation */
+.toplineDivider{color:var(--accent-color);font-weight:400}
+.topNav{display:flex;align-items:center;gap:clamp(12px,2.4vw,28px)}
+.topNav a{color:var(--secondary-text);font:10px var(--font-mono);text-decoration:none;letter-spacing:.02em;transition:color .2s}
+.topNav a:hover{color:var(--accent-color)}
+.identity{display:flex;align-items:center;gap:22px;margin-bottom:30px}
+.profilePhoto{width:112px;height:112px;object-fit:cover;object-position:center 30%;border-radius:50%;border:3px solid rgba(105,182,255,.8);box-shadow:0 10px 34px rgba(20,88,190,.2);flex:0 0 auto}
+.identityText{min-width:0}
+.identityText .kicker{margin-bottom:9px}
+.identityText h1{font-size:clamp(40px,5.5vw,66px);line-height:1;letter-spacing:-.06em;margin:0;font-weight:760}
+.role{font:11px var(--font-mono);letter-spacing:.025em;color:var(--secondary-text);margin:10px 0 0}
+.heroStatement{font-size:clamp(30px,4.1vw,49px);font-weight:720;letter-spacing:-.055em;line-height:1.03;margin:0}
+.heroStatement em{font-style:normal;color:var(--accent-color)}
+.availability{display:flex;align-items:center;gap:9px;margin:20px 0 0;color:var(--secondary-text);font:10px var(--font-mono)}
+.availability i{width:7px;height:7px;background:#4fc1a6;border-radius:50%;box-shadow:0 0 10px #4fc1a6}
+.socialLinks{display:flex;flex-wrap:wrap;gap:16px;margin-top:22px}
+.socialLinks a{display:inline-flex;align-items:center;gap:7px;color:var(--secondary-text);font:11px var(--font-mono);text-decoration:none}
+.socialLinks a:hover{color:var(--accent-color)}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+@media(max-width:700px){
+ .topline{flex-direction:column;gap:15px}
+ .topNav{width:100%;justify-content:space-between;gap:9px;flex-wrap:wrap}
+ .topNav a{font-size:9px}
+ .identity{align-items:flex-start;gap:15px;margin-bottom:25px}
+ .profilePhoto{width:82px;height:82px}
+ .identityText h1{font-size:clamp(32px,9vw,46px)}
+ .identityText .kicker{font-size:9px;line-height:1.6}
+ .role{font-size:9px;line-height:1.6}
+ .heroStatement{font-size:clamp(31px,8vw,43px)}
+}
+@media(max-width:390px){
+ .identity{gap:11px}
+ .profilePhoto{width:70px;height:70px}
+ .identityText h1{font-size:31px}
+}
