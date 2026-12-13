@@ -12,8 +12,6 @@ type SkillRow = { id: string; name: string; category: string; status: string; pu
 type MessageStatus = 'new' | 'reviewing' | 'replied' | 'archived';
 type MessageRow = { id: string; name: string; email: string; phone: string | null; organization: string | null; opportunity: string | null; message: string; status: MessageStatus; created_at: string };
 type MediaRow = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
-type AboutSetting = { name: string; role: string; location: string; githubUrl: string; contactUrl: string; intro: string[]; education: { period: string; qualification: string; institution: string; note?: string }[]; skills: { category: string; items: string[] }[]; focus: string };
-type ContactSetting = { title: string; subtitle: string; email: string; opportunityTitle: string; opportunityDescription: string; socials: { social: string; link: string; href: string }[]; formLabels: Record<string,string>; opportunityOptions: {value:string;label:string}[]; submitLabel: string; privacyNote: string; successMessage: string };
 
 export default function StudioPage() {
   const router = useRouter();
@@ -45,26 +43,6 @@ export default function StudioPage() {
   const [busy, setBusy] = useState(false);
   const [messageQuery, setMessageQuery] = useState('');
   const [messageFilter, setMessageFilter] = useState('all');
-  const [aboutName, setAboutName] = useState('Pratik Poudel');
-  const [aboutRole, setAboutRole] = useState('BSc (Hons) Information Technology — Computer Systems Engineering');
-  const [aboutLocation, setAboutLocation] = useState('Siddharthanagar, Bhairahawa, Nepal');
-  const [aboutGithubUrl, setAboutGithubUrl] = useState('https://github.com/pyatrick666');
-  const [aboutContactUrl, setAboutContactUrl] = useState('/contact');
-  const [aboutIntro, setAboutIntro] = useState('');
-  const [aboutEducation, setAboutEducation] = useState('');
-  const [aboutSkills, setAboutSkills] = useState('');
-  const [aboutFocus, setAboutFocus] = useState('');
-  const [contactTitle, setContactTitle] = useState('Contact Me');
-  const [contactSubtitle, setContactSubtitle] = useState('');
-  const [contactEmail, setContactEmail] = useState('pyatrick666@gmail.com');
-  const [contactOpportunityTitle, setContactOpportunityTitle] = useState('Have an opportunity?');
-  const [contactOpportunityDescription, setContactOpportunityDescription] = useState('');
-  const [contactSocials, setContactSocials] = useState('');
-  const [contactFormLabels, setContactFormLabels] = useState('');
-  const [contactOpportunityOptions, setContactOpportunityOptions] = useState('');
-  const [contactSubmitLabel, setContactSubmitLabel] = useState('Send message securely');
-  const [contactPrivacyNote, setContactPrivacyNote] = useState('');
-  const [contactSuccessMessage, setContactSuccessMessage] = useState('');
 
   const loadData = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
@@ -76,46 +54,17 @@ export default function StudioPage() {
     const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
-    const [projectResult, skillResult, messageResult, mediaResult, aboutResult, contactResult] = await Promise.all([
+    const [projectResult, skillResult, messageResult, mediaResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,description,repository_url,demo_url,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
       supabase.from('contact_messages').select('id,name,email,phone,organization,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(100),
       supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
-      supabase.from('site_settings').select('value').eq('key', 'about_page').maybeSingle(),
-      supabase.from('site_settings').select('value').eq('key', 'contact_page').maybeSingle(),
     ]);
-    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error || aboutResult.error || contactResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
+    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
     setProjects(projectResult.data ?? []);
     setSkills(skillResult.data ?? []);
     setMessages(messageResult.data ?? []);
     setMedia(mediaResult.data ?? []);
-    if (aboutResult.data?.value) {
-      const about = aboutResult.data.value as Partial<AboutSetting>;
-      setAboutName(about.name ?? 'Pratik Poudel');
-      setAboutRole(about.role ?? 'BSc (Hons) Information Technology — Computer Systems Engineering');
-      setAboutLocation(about.location ?? 'Siddharthanagar, Bhairahawa, Nepal');
-      setAboutGithubUrl(about.githubUrl ?? 'https://github.com/pyatrick666');
-      setAboutContactUrl(about.contactUrl ?? '/contact');
-      setAboutIntro((about.intro ?? []).join('\n\n'));
-      setAboutEducation((about.education ?? []).map(item => [item.period, item.qualification, item.institution, item.note ?? ''].join(' | ')).join('\n'));
-      setAboutSkills((about.skills ?? []).map(group => `${group.category} | ${group.items.join(', ')}`).join('\n'));
-      setAboutFocus(about.focus ?? '');
-    }
-    if (contactResult.data?.value) {
-      const contact = contactResult.data.value as Partial<ContactSetting>;
-      setContactTitle(contact.title ?? 'Contact Me');
-      setContactSubtitle(contact.subtitle ?? 'Feel free to reach out to me through any of the social platforms below. I’m always open to new opportunities, team projects and professional connections.');
-      setContactEmail(contact.email ?? 'pyatrick666@gmail.com');
-      setContactOpportunityTitle(contact.opportunityTitle ?? 'Have an opportunity?');
-      setContactOpportunityDescription(contact.opportunityDescription ?? 'Hiring, offering an internship, building a team, or planning a project? Send a short introduction and I’ll get back to you.');
-      setContactSocials((contact.socials ?? []).map(item => [item.social, item.link, item.href].join(' | ')).join('\n'));
-      const labels = contact.formLabels ?? {};
-      setContactFormLabels(Object.entries(labels).map(([key, value]) => [key, value].join(' | ')).join('\n'));
-      setContactOpportunityOptions((contact.opportunityOptions ?? []).map(item => [item.value, item.label].join(' | ')).join('\n'));
-      setContactSubmitLabel(contact.submitLabel ?? 'Send message securely');
-      setContactPrivacyNote(contact.privacyNote ?? 'Your message is stored privately and can only be reviewed by the portfolio administrator.');
-      setContactSuccessMessage(contact.successMessage ?? 'Message received. Thank you for reaching out — I’ll get back to you.');
-    }
     if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
     setLoading(false);
   }, [router]);
@@ -123,66 +72,6 @@ export default function StudioPage() {
   // Initial authenticated data loading is an external async synchronization.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void loadData(); }, [loadData]);
-
-  const saveAbout = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const education = aboutEducation.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
-      const [period = '', qualification = '', institution = '', note = ''] = line.split('|').map(part => part.trim());
-      return { period, qualification, institution, note };
-    });
-    const skills = aboutSkills.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
-      const [category = '', items = ''] = line.split('|');
-      return { category: category.trim(), items: items.split(',').map(item => item.trim()).filter(Boolean) };
-    });
-    const value: AboutSetting = {
-      name: aboutName.trim(), role: aboutRole.trim(), location: aboutLocation.trim(),
-      githubUrl: aboutGithubUrl.trim(), contactUrl: aboutContactUrl.trim(),
-      intro: aboutIntro.split('\n\n').map(item => item.trim()).filter(Boolean),
-      education,
-      skills,
-      focus: aboutFocus.trim(),
-    };
-    setBusy(true); setNotice('');
-    const { error } = await supabase.from('site_settings').upsert({ key: 'about_page', value, is_public: true, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-    setBusy(false);
-    setNotice(error ? `Unable to save About page: ${error.message}` : 'About page content saved and published.');
-    if (!error) await loadData();
-  };
-
-
-  const saveContact = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const socials = contactSocials.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
-      const [social = '', link = '', href = ''] = line.split('|').map(part => part.trim());
-      return { social, link, href };
-    }).filter(item => item.social && item.link && item.href);
-    const formLabels = Object.fromEntries(contactFormLabels.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
-      const [key = '', label = ''] = line.split('|').map(part => part.trim());
-      return [key, label];
-    }).filter(([key, label]) => key && label));
-    const opportunityOptions = contactOpportunityOptions.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
-      const [value = '', label = ''] = line.split('|').map(part => part.trim());
-      return { value, label };
-    }).filter(item => item.value && item.label);
-    const value: ContactSetting = {
-      title: contactTitle.trim(),
-      subtitle: contactSubtitle.trim(),
-      email: contactEmail.trim(),
-      opportunityTitle: contactOpportunityTitle.trim(),
-      opportunityDescription: contactOpportunityDescription.trim(),
-      socials, formLabels, opportunityOptions,
-      submitLabel: contactSubmitLabel.trim(), privacyNote: contactPrivacyNote.trim(), successMessage: contactSuccessMessage.trim(),
-    };
-    setBusy(true); setNotice('');
-    const { error } = await supabase.from('site_settings').upsert({ key: 'contact_page', value, is_public: true, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-    setBusy(false);
-    setNotice(error ? `Unable to save Contact page: ${error.message}` : 'Contact page content saved and published.');
-    if (!error) await loadData();
-  };
 
   const addProject = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -325,47 +214,9 @@ export default function StudioPage() {
     <main className={styles.studioPage}>
       <header className={styles.studioHeader}><div><h1>Admin portal</h1><p className={styles.subtle}>{email}</p></div><div className={styles.headerActions}><Link href="/" className={styles.siteLink}>View site <VscArrowRight /></Link><button className={styles.refresh} onClick={()=>{setLoading(true);void loadData();}}><VscRefresh /> Refresh</button><button className={styles.logout} onClick={signOut}><VscSignOut /> Sign out</button></div></header>
       <nav className={styles.studioNav} aria-label="Admin sections">
-        <a href="#pages">Pages</a><a href="#projects">Projects</a><a href="#media">Media</a><a href="#skills">Skills</a><a href="#inbox">Messages</a>
+<a href="#projects">Projects</a><a href="#media">Media</a><a href="#skills">Skills</a><a href="#inbox">Messages</a>
       </nav>
       {notice && <p className={styles.notice} role="status">{notice}</p>}
-      <section className={styles.adminGrid} id="pages">
-        <article className={styles.panel}>
-          <div className={styles.panelHead}><h2>About page</h2><span>PUBLIC PAGE</span></div>
-          
-          <form onSubmit={saveAbout} className={styles.form}>
-            <label>Display name<input value={aboutName} onChange={e=>setAboutName(e.target.value)} required maxLength={100}/></label>
-            <label>Professional / education title<input value={aboutRole} onChange={e=>setAboutRole(e.target.value)} required maxLength={180}/></label>
-            <label>Location<input value={aboutLocation} onChange={e=>setAboutLocation(e.target.value)} required maxLength={160}/></label>
-            <label>GitHub profile URL<input type="url" value={aboutGithubUrl} onChange={e=>setAboutGithubUrl(e.target.value)} required/></label>
-            <label>Contact page link<input value={aboutContactUrl} onChange={e=>setAboutContactUrl(e.target.value)} required/></label>
-            <label>About paragraphs<textarea value={aboutIntro} onChange={e=>setAboutIntro(e.target.value)} rows={6} required placeholder="Separate paragraphs with a blank line"/></label>
-            <label>Education entries<textarea value={aboutEducation} onChange={e=>setAboutEducation(e.target.value)} rows={5} placeholder="Period | Qualification | Institution | Note (one entry per line)"/></label>
-            <label>Skills groups<textarea value={aboutSkills} onChange={e=>setAboutSkills(e.target.value)} rows={6} placeholder="Category | Skill one, Skill two (one group per line)"/></label>
-            <label>Current focus<textarea value={aboutFocus} onChange={e=>setAboutFocus(e.target.value)} rows={3}/></label>
-            <button disabled={busy}>Save About page <VscArrowRight /></button>
-          </form>
-        </article>
-        <article className={styles.panel}>
-          <div className={styles.panelHead}><h2>Contact page</h2><span>PUBLIC PAGE</span></div>
-          
-          <form onSubmit={saveContact} className={styles.form}>
-            <label>Page title<input value={contactTitle} onChange={e=>setContactTitle(e.target.value)} required maxLength={100}/></label>
-            <label>Page introduction<textarea value={contactSubtitle} onChange={e=>setContactSubtitle(e.target.value)} rows={4} required/></label>
-            <label>Contact email<input type="email" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} required/></label>
-            <label>Opportunity form heading<input value={contactOpportunityTitle} onChange={e=>setContactOpportunityTitle(e.target.value)} required maxLength={120}/></label>
-            <label>Opportunity form description<textarea value={contactOpportunityDescription} onChange={e=>setContactOpportunityDescription(e.target.value)} rows={3} required/></label>
-            <label>Social links<textarea value={contactSocials} onChange={e=>setContactSocials(e.target.value)} rows={9} required placeholder="platform | displayed name | full URL (one per line)"/></label>
-            <p className={styles.hint}>Example: github | pyatrick666 | https://github.com/pyatrick666</p>
-            <label>Form labels and placeholders<textarea value={contactFormLabels} onChange={e=>setContactFormLabels(e.target.value)} rows={10} required placeholder="fieldKey | displayed text (one per line)"/></label>
-            <p className={styles.hint}>Keys: name, email, phone, organization, opportunity, message, namePlaceholder, emailPlaceholder, phonePlaceholder, organizationPlaceholder, messagePlaceholder.</p>
-            <label>Opportunity choices<textarea value={contactOpportunityOptions} onChange={e=>setContactOpportunityOptions(e.target.value)} rows={5} required placeholder="stored value | displayed option (one per line)"/></label>
-            <label>Submit button text<input value={contactSubmitLabel} onChange={e=>setContactSubmitLabel(e.target.value)} required/></label>
-            <label>Privacy note<textarea value={contactPrivacyNote} onChange={e=>setContactPrivacyNote(e.target.value)} rows={2} required/></label>
-            <label>Success message<textarea value={contactSuccessMessage} onChange={e=>setContactSuccessMessage(e.target.value)} rows={2} required/></label>
-            <button disabled={busy}>Save Contact page <VscArrowRight /></button>
-          </form>
-        </article>
-      </section>
       <section className={styles.adminGrid} id="projects">
         <article className={styles.panel}>
           <div className={styles.panelHead}><h2>New project</h2><span>DRAFT</span></div>
