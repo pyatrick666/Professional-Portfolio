@@ -39,3 +39,5 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
  .profilePhoto{width:70px;height:70px}
  .identityText h1{font-size:31px}
 }
+
+.footerAdmin{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 13px;border:1px solid var(--border-color);border-radius:6px;color:var(--text-color)!important;background:rgba(255,255,255,.035);font:10px var(--font-mono);transition:border-color .2s,background .2s,color .2s}.footerAdmin:hover{border-color:var(--accent-color);background:rgba(var(--accent-color-rgb),.09);color:var(--accent-color)!important}.footerAdmin svg{font-size:13px}@media(max-width:700px){.footerAdmin{margin-left:auto}}
