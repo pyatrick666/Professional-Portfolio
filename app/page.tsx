@@ -31,6 +31,7 @@ export default function HomePage() {
     void supabase.from('projects')
       .select('id,title,summary,repository_url,demo_url')
       .eq('status', 'published')
+      .in('title', ['ChessMate', 'Raspberry Pi Pico Projects', 'CarRentalApp'])
       .order('featured', { ascending: false })
       .order('sort_order', { ascending: true })
       .then(({ data, error }) => {
