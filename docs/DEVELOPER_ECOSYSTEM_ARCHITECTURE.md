@@ -66,7 +66,7 @@ The initial migration creates:
 - `contact_messages`
 - `site_settings`
 
-It also creates the `portfolio-media` storage bucket, update timestamps, indexes and RLS policies. Contact messages have no anonymous direct-insert policy. A second migration adds hashed-IP rate limiting, and the deployed `contact-submit` Edge Function validates public submissions before writing with server-side credentials.
+The media bucket is created in migration `20261213172343_portfolio_media_storage.sql`; update timestamps, indexes and RLS policies are version-controlled across the six migrations. Contact messages have no anonymous direct-insert policy. A second migration adds hashed-IP rate limiting, and the deployed `contact-submit` Edge Function validates public submissions before writing with server-side credentials.
 
 ## Security model
 
@@ -107,6 +107,17 @@ It also creates the `portfolio-media` storage bucket, update timestamps, indexes
 - Add AI assistant only after a provider and budget are selected.
 - Add sandboxed coding playground and networking simulations.
 - Add documentation and release notes.
+
+## Implemented in the current feature branch
+
+- Supabase-backed `/ecosystem` project and skill content with static fallback.
+- `/studio/login` and `/studio` with allowlist checks.
+- Project draft creation, full project editing, publish/feature/archive controls.
+- Skill creation, status and visibility controls.
+- Admin-only project media upload and deletion, with MIME and 25 MB size validation.
+- Milestone creation, publish/unpublish and deletion; published milestones render publicly.
+- Private contact inbox review and status updates.
+- Contact-submit Edge Function with validation, honeypot, origin checks and hashed-IP rate limiting.
 
 ## Definition of done
 
