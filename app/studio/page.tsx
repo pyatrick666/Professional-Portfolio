@@ -1,0 +1,133 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { VscArrowRight, VscSignOut, VscRefresh, VscBriefcase, VscSymbolClass, VscMail, VscShield } from 'react-icons/vsc';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import styles from '@/styles/StudioPage.module.css';
+
+type ProjectRow = { id: string; title: string; slug: string; status: string; summary: string };
+type SkillRow = { id: string; name: string; category: string; status: string };
+type MessageRow = { id: string; name: string; email: string; opportunity: string | null; message: string; status: string; created_at: string };
+
+export default function StudioPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
+  const [email, setEmail] = useState('');
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
+  const [skills, setSkills] = useState<SkillRow[]>([]);
+  const [messages, setMessages] = useState<MessageRow[]>([]);
+  const [notice, setNotice] = useState('');
+  const [projectTitle, setProjectTitle] = useState('');
+  const [projectSlug, setProjectSlug] = useState('');
+  const [projectSummary, setProjectSummary] = useState('');
+  const [skillName, setSkillName] = useState('');
+  const [skillCategory, setSkillCategory] = useState('Development');
+  const [busy, setBusy] = useState(false);
+
+  const loadData = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) { setNotice('Supabase browser configuration is missing.'); setLoading(false); return; }
+    const { data: sessionData } = await supabase.auth.getSession();
+    const user = sessionData.session?.user;
+    if (!user) { router.replace('/studio/login'); return; }
+    setEmail(user.email ?? '');
+    const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
+    if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
+    setAuthorized(true);
+    const [projectResult, skillResult, messageResult] = await Promise.all([
+      supabase.from('projects').select('id,title,slug,status,summary').order('created_at', { ascending: false }).limit(12),
+      supabase.from('skills').select('id,name,category,status').order('category').order('name').limit(100),
+      supabase.from('contact_messages').select('id,name,email,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(20),
+    ]);
+    if (projectResult.error || skillResult.error || messageResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
+    setProjects(projectResult.data ?? []);
+    setSkills(skillResult.data ?? []);
+    setMessages(messageResult.data ?? []);
+    setLoading(false);
+  }, [router]);
+
+  useEffect(() => { void loadData(); }, [loadData]);
+
+  const addProject = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    setBusy(true); setNotice('');
+    const { error } = await supabase.from('projects').insert({ title: projectTitle.trim(), slug: projectSlug.trim(), summary: projectSummary.trim(), description: '', status: 'draft' });
+    setBusy(false);
+    if (error) { setNotice(error.message.includes('projects_slug_format') ? 'Use a lowercase URL slug with hyphens only.' : error.message); return; }
+    setProjectTitle(''); setProjectSlug(''); setProjectSummary(''); setNotice('Draft project created.'); await loadData();
+  };
+
+  const addSkill = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    setBusy(true); setNotice('');
+    const { error } = await supabase.from('skills').insert({ name: skillName.trim(), category: skillCategory, status: 'developing', description: '', published: false });
+    setBusy(false);
+    if (error) { setNotice(error.message); return; }
+    setSkillName(''); setNotice('Skill added as an unpublished draft.'); await loadData();
+  };
+
+  const updateMessage = async (id: string, status: string) => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const { error } = await supabase.from('contact_messages').update({ status, reviewed_at: new Date().toISOString() }).eq('id', id);
+    setNotice(error ? 'Unable to update this message.' : 'Message status updated.');
+    if (!error) await loadData();
+  };
+
+  const signOut = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) await supabase.auth.signOut();
+    router.replace('/studio/login');
+  };
+
+  if (loading) return <main className={styles.studioPage}><p className={styles.loading}>Checking administrator access…</p></main>;
+  if (!authorized) return <main className={styles.studioPage}><section className={styles.denied}><VscShield /><h1>Administrator access required</h1><p>This signed-in account is not allowlisted for the portfolio Studio.</p><button onClick={signOut}>Sign out</button><Link href="/">Return to portfolio</Link></section></main>;
+
+  return (
+    <main className={styles.studioPage}>
+      <header className={styles.studioHeader}><div><p className={styles.eyebrow}>PRATIK / PRIVATE STUDIO</p><h1>Command center</h1><p className={styles.subtle}>Signed in as {email}</p></div><div className={styles.headerActions}><button className={styles.refresh} onClick={()=>{setLoading(true);void loadData();}}><VscRefresh /> Refresh</button><button className={styles.logout} onClick={signOut}><VscSignOut /> Sign out</button></div></header>
+      {notice && <p className={styles.notice} role="status">{notice}</p>}
+      <section className={styles.stats}>
+        <article><VscBriefcase /><span>Projects</span><strong>{projects.length}</strong><small>Recent records</small></article>
+        <article><VscSymbolClass /><span>Skills</span><strong>{skills.length}</strong><small>Tracked skills</small></article>
+        <article><VscMail /><span>Messages</span><strong>{messages.length}</strong><small>Recent enquiries</small></article>
+      </section>
+      <section className={styles.adminGrid}>
+        <article className={styles.panel}>
+          <div className={styles.panelHead}><h2>Create a project draft</h2><span>DRAFT</span></div>
+          <form onSubmit={addProject} className={styles.form}>
+            <label>Project title<input value={projectTitle} onChange={e=>setProjectTitle(e.target.value)} required maxLength={120}/></label>
+            <label>URL slug<input value={projectSlug} onChange={e=>setProjectSlug(e.target.value)} onBlur={()=>setProjectSlug(v=>v.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))} required pattern="[a-z0-9]+(-[a-z0-9]+)*"/></label>
+            <label>Short summary<textarea value={projectSummary} onChange={e=>setProjectSummary(e.target.value)} required maxLength={500}/></label>
+            <button disabled={busy}>Save draft <VscArrowRight /></button>
+          </form>
+        </article>
+        <article className={styles.panel}>
+          <div className={styles.panelHead}><h2>Add a skill</h2><span>UNPUBLISHED</span></div>
+          <form onSubmit={addSkill} className={styles.form}>
+            <label>Skill name<input value={skillName} onChange={e=>setSkillName(e.target.value)} required maxLength={80}/></label>
+            <label>Category<select value={skillCategory} onChange={e=>setSkillCategory(e.target.value)}><option>Development</option><option>AI & Machine Learning</option><option>Networking & Security</option><option>DevOps & Cloud</option><option>Databases</option><option>Design</option></select></label>
+            <p className={styles.hint}>New skills are saved as unpublished and marked developing until you review and publish them.</p>
+            <button disabled={busy}>Add skill <VscArrowRight /></button>
+          </form>
+        </article>
+      </section>
+      <section className={styles.panel}>
+        <div className={styles.panelHead}><h2>Recent projects</h2><span>{projects.length} RECORDS</span></div>
+        {projects.length===0?<p className={styles.empty}>No project records yet. Create a draft above.</p>:<div className={styles.rows}>{projects.map(project=><div className={styles.row} key={project.id}><div><strong>{project.title}</strong><small>/{project.slug}</small></div><span className={styles.status}>{project.status}</span></div>)}</div>}
+      </section>
+      <section className={styles.panel}>
+        <div className={styles.panelHead}><h2>Contact inbox</h2><span>PRIVATE MESSAGES</span></div>
+        {messages.length===0?<p className={styles.empty}>No enquiries received yet.</p>:<div className={styles.messageList}>{messages.map(message=><article className={styles.message} key={message.id}><div className={styles.messageTop}><div><strong>{message.name}</strong><a href={`mailto:${message.email}`}>{message.email}</a></div><span className={styles.status}>{message.status}</span></div><p className={styles.messageMeta}>{message.opportunity ?? 'General enquiry'} · {new Date(message.created_at).toLocaleString()}</p><p className={styles.messageBody}>{message.message}</p><div className={styles.messageActions}><button onClick={()=>void updateMessage(message.id,'reviewing')}>Mark reviewing</button><button onClick={()=>void updateMessage(message.id,'replied')}>Mark replied</button><button onClick={()=>void updateMessage(message.id,'archived')}>Archive</button></div></article>)}</div>}
+      </section>
+      <footer className={styles.studioFooter}><span>Protected by Supabase Auth + PostgreSQL RLS</span><Link href="/ecosystem">View public ecosystem <VscArrowRight /></Link></footer>
+    </main>
+  );
+}
