@@ -26,6 +26,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Lint source
+        run: npm run lint
+      - name: Type-check TypeScript
+        run: npm run typecheck
       - name: Prepare GitHub profile snapshot for static build
         run: |
           if [ ! -s public/github-data.json ]; then
