@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { VscArrowRight, VscCode, VscGithub, VscGlobe, VscLayers, VscMail, VscRocket, VscShield, VscTerminal } from 'react-icons/vsc';
+import { useEffect, useState } from 'react';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/EcosystemPage.module.css';
 
 const workspaces = [
@@ -18,7 +20,26 @@ const projects = [
   { name: 'CarRentalApp', detail: 'C# · Windows desktop', href: 'https://github.com/pyatrick666/CarRentalApp', state: 'PROJECT' },
 ];
 
+type PublicProject = { id: string; title: string; summary: string; repository_url: string | null; demo_url: string | null };
+type PublicSkill = { id: string; name: string; category: string; status: string };
+
 export default function EcosystemPage() {
+  const [publishedProjects, setPublishedProjects] = useState<PublicProject[]>([]);
+  const [publishedSkills, setPublishedSkills] = useState<PublicSkill[]>([]);
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    let active = true;
+    void Promise.all([
+      supabase.from('projects').select('id,title,summary,repository_url,demo_url').eq('status','published').order('featured',{ascending:false}).order('sort_order').limit(12),
+      supabase.from('skills').select('id,name,category,status').eq('published',true).order('category').order('sort_order').limit(60),
+    ]).then(([projectResult, skillResult]) => {
+      if (!active) return;
+      if (!projectResult.error && projectResult.data) setPublishedProjects(projectResult.data);
+      if (!skillResult.error && skillResult.data) setPublishedSkills(skillResult.data);
+    });
+    return () => { active = false; };
+  }, []);
   return (
     <main className={styles.page}>
       <div className={styles.topline}><span><i /> PERSONAL DEVELOPER WORKSPACE</span><Link href="/">← Back to VS Code portfolio</Link></div>
@@ -50,12 +71,16 @@ export default function EcosystemPage() {
 
       <section className={styles.section}>
         <div className={styles.sectionHead}><div><p className={styles.kicker}>02 / SELECTED BUILDS</p><h2>Projects with something to show</h2></div><Link href="/projects" className={styles.textLink}>All projects <VscArrowRight /></Link></div>
-        <div className={styles.projectList}>{projects.map((project, index) => <a href={project.href} target="_blank" rel="noreferrer" className={styles.projectRow} key={project.name}><span className={styles.projectIndex}>0{index + 1}</span><span className={styles.projectInfo}><strong>{project.name}</strong><small>{project.detail}</small></span><span className={styles.projectState}>{project.state}</span><VscArrowRight /></a>)}</div>
+        <div className={styles.projectList}>{(publishedProjects.length ? publishedProjects.map(project => ({name:project.title,detail:project.summary,href:project.demo_url || project.repository_url || 'https://github.com/pyatrick666',state:'PUBLISHED',key:project.id})) : projects.map(project => ({name:project.name,detail:project.detail,href:project.href,state:project.state,key:project.name}))).map((project, index) => <a href={project.href} target="_blank" rel="noreferrer" className={styles.projectRow} key={project.key}><span className={styles.projectIndex}>0{index + 1}</span><span className={styles.projectInfo}><strong>{project.name}</strong><small>{project.detail}</small></span><span className={styles.projectState}>{project.state}</span><VscArrowRight /></a>)}</div>
       </section>
 
+      {publishedSkills.length > 0 && <section className={styles.section}>
+        <div className={styles.sectionHead}><div><p className={styles.kicker}>03 / SKILL MAP</p><h2>Skills with a clear status</h2></div><span className={styles.muted}>Published from the private Studio</span></div>
+        <div className={styles.skillGroups}>{Array.from(new Set(publishedSkills.map(skill=>skill.category))).map(category=><div className={styles.skillGroup} key={category}><h3>{category}</h3><div className={styles.skillChips}>{publishedSkills.filter(skill=>skill.category===category).map(skill=><span className={styles.skillChip} key={skill.id}>{skill.name}<small>{skill.status}</small></span>)}</div></div>)}</div>
+      </section>}
       <section className={styles.bottomGrid}>
-        <div className={styles.noteCard}><p className={styles.kicker}>03 / CURRENT DIRECTION</p><h2>Learning by building, not collecting badges.</h2><p>My current coursework includes Database Development and DevOps & Agile Development. I’m using projects to turn concepts into practical experience and keeping the difference between demonstrated skills and active learning clear.</p><Link href="/about" className={styles.textLink}>More about my background <VscArrowRight /></Link></div>
-        <div className={styles.contactCard}><VscTerminal className={styles.contactIcon} /><p className={styles.kicker}>04 / LET’S CONNECT</p><h2>Have a useful problem to solve?</h2><p>I’m open to internship opportunities, team projects and professional connections.</p><a href="mailto:pyatrick666@gmail.com?subject=Developer%20Ecosystem%20Enquiry" className={styles.primary}>Start a conversation <VscArrowRight /></a></div>
+        <div className={styles.noteCard}><p className={styles.kicker}>04 / CURRENT DIRECTION</p><h2>Learning by building, not collecting badges.</h2><p>My current coursework includes Database Development and DevOps & Agile Development. I’m using projects to turn concepts into practical experience and keeping the difference between demonstrated skills and active learning clear.</p><Link href="/about" className={styles.textLink}>More about my background <VscArrowRight /></Link></div>
+        <div className={styles.contactCard}><VscTerminal className={styles.contactIcon} /><p className={styles.kicker}>05 / LET’S CONNECT</p><h2>Have a useful problem to solve?</h2><p>I’m open to internship opportunities, team projects and professional connections.</p><a href="mailto:pyatrick666@gmail.com?subject=Developer%20Ecosystem%20Enquiry" className={styles.primary}>Start a conversation <VscArrowRight /></a></div>
       </section>
       <footer className={styles.footer}><span>© {new Date().getFullYear()} Pratik Poudel</span><span><VscGlobe /> pratikpoudel.info.np</span><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer">Open source work <VscArrowRight /></a></footer>
     </main>
