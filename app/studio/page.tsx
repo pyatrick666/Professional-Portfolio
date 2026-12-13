@@ -11,6 +11,7 @@ type ProjectRow = { id: string; title: string; slug: string; status: string; sum
 type SkillRow = { id: string; name: string; category: string; status: string; published: boolean };
 type MessageRow = { id: string; name: string; email: string; opportunity: string | null; message: string; status: string; created_at: string };
 type MediaRow = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
+type AboutSetting = { intro: string[]; education: { period: string; qualification: string; institution: string; note?: string }[]; skills: { category: string; items: string[] }[]; focus: string };
 
 export default function StudioPage() {
   const router = useRouter();
@@ -42,6 +43,10 @@ export default function StudioPage() {
   const [busy, setBusy] = useState(false);
   const [messageQuery, setMessageQuery] = useState('');
   const [messageFilter, setMessageFilter] = useState('all');
+  const [aboutIntro, setAboutIntro] = useState('');
+  const [aboutEducation, setAboutEducation] = useState('');
+  const [aboutSkills, setAboutSkills] = useState('');
+  const [aboutFocus, setAboutFocus] = useState('');
 
   const loadData = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
@@ -53,17 +58,25 @@ export default function StudioPage() {
     const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
-    const [projectResult, skillResult, messageResult, mediaResult] = await Promise.all([
+    const [projectResult, skillResult, messageResult, mediaResult, aboutResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,description,repository_url,demo_url,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
       supabase.from('contact_messages').select('id,name,email,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(20),
       supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
+      supabase.from('site_settings').select('value').eq('key', 'about_page').maybeSingle(),
     ]);
-    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
+    if (projectResult.error || skillResult.error || messageResult.error || mediaResult.error || aboutResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
     setProjects(projectResult.data ?? []);
     setSkills(skillResult.data ?? []);
     setMessages(messageResult.data ?? []);
     setMedia(mediaResult.data ?? []);
+    if (aboutResult.data?.value) {
+      const about = aboutResult.data.value as AboutSetting;
+      setAboutIntro((about.intro ?? []).join('\\n\\n'));
+      setAboutEducation((about.education ?? []).map(item => [item.period, item.qualification, item.institution, item.note ?? ''].join(' | ')).join('\\n'));
+      setAboutSkills((about.skills ?? []).map(group => `${group.category} | ${group.items.join(', ')}`).join('\\n'));
+      setAboutFocus(about.focus ?? '');
+    }
     if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
     setLoading(false);
   }, [router]);
@@ -71,6 +84,31 @@ export default function StudioPage() {
   // Initial authenticated data loading is an external async synchronization.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void loadData(); }, [loadData]);
+
+  const saveAbout = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const education = aboutEducation.split('\\n').map(line => line.trim()).filter(Boolean).map(line => {
+      const [period = '', qualification = '', institution = '', note = ''] = line.split('|').map(part => part.trim());
+      return { period, qualification, institution, note };
+    });
+    const skills = aboutSkills.split('\\n').map(line => line.trim()).filter(Boolean).map(line => {
+      const [category = '', items = ''] = line.split('|');
+      return { category: category.trim(), items: items.split(',').map(item => item.trim()).filter(Boolean) };
+    });
+    const value: AboutSetting = {
+      intro: aboutIntro.split('\\n\\n').map(item => item.trim()).filter(Boolean),
+      education,
+      skills,
+      focus: aboutFocus.trim(),
+    };
+    setBusy(true); setNotice('');
+    const { error } = await supabase.from('site_settings').upsert({ key: 'about_page', value, is_public: true, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    setBusy(false);
+    setNotice(error ? `Unable to save About page: ${error.message}` : 'About page content saved and published.');
+    if (!error) await loadData();
+  };
 
   const addProject = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
