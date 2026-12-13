@@ -36,7 +36,7 @@ export default function HomePage() {
 
           <div className={styles.availabilityBanner} role="status">
             <span aria-hidden="true" />
-            Open to hire, internships and teamwork
+            Open to hire and teamwork
           </div>
 
           <nav className={styles.homeActions} aria-label="Main links">
