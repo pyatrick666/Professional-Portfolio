@@ -78,7 +78,7 @@ export default function ChessMateCaseStudy() {
           <p>
             The Flutter app manages the interface and local game experience. Stockfish provides
             computer-opponent play. For online matches, the app communicates with a Node.js server
-            over WebSockets; the server uses chess.js to validate moves and maintain each room's
+            over WebSockets; the server uses chess.js to validate moves and maintain each room&apos;s
             authoritative game state. Online room and chat state is held in memory by the server.
           </p>
           <div className={styles.architecture} aria-label="ChessMate architecture">
