@@ -1,70 +1,112 @@
 'use client';
+
+import { useEffect, useState } from 'react';
 import { VscGithub, VscMail } from 'react-icons/vsc';
 import Link from 'next/link';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/AboutPage.module.css';
 
-const AboutPage = () => (
-  <div className={styles.page}>
-    <div className={styles.container}>
-      <header className={styles.header}>
-        <div className={styles.headerContent}>
-          <div className={styles.headerText}>
-            <h1 className={styles.name}>Pratik Poudel</h1>
-            <p className={styles.role}>BSc (Hons) Information Technology — Computer Systems Engineering</p>
-            <div className={styles.location}><span className={styles.dot} />Siddharthanagar, Bhairahawa, Nepal</div>
-          </div>
-        </div>
-        <div className={styles.headerActions}>
-          <a href="https://github.com/pyatrick666" target="_blank" rel="noopener noreferrer" className={styles.iconButton} aria-label="GitHub profile"><VscGithub size={20} /></a>
-          <Link href="/contact" className={styles.iconButton} aria-label="Contact me"><VscMail size={20} /></Link>
-        </div>
-      </header>
-      <div className={styles.content}>
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}><span className={styles.sectionNumber}>01</span><h2 className={styles.sectionTitle}>About</h2></div>
-          <div className={styles.sectionBody}>
-            <p className={styles.paragraph}>I’m Pratik Poudel, an undergraduate Information Technology student focused on Computer Systems Engineering. I enjoy turning what I learn into practical software and technology projects.</p>
-            <p className={styles.paragraph}>I build and explore projects across mobile, desktop, web and embedded development, while strengthening my foundations in networking and computer systems. My technical interests also include AI and machine learning with Python. I’m interested in internship and entry-level opportunities where I can contribute to a team, learn from real projects and deliver useful work.</p>
-          </div>
-        </section>
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}><span className={styles.sectionNumber}>02</span><h2 className={styles.sectionTitle}>Education</h2></div>
-          <div className={styles.sectionBody}>
-            <div className={styles.experienceCard}>
-              <div className={styles.expMeta}><span className={styles.expPeriod}>2025 — Present</span></div>
-              <h3 className={styles.expRole}>BSc (Hons) Information Technology — Computer Systems Engineering</h3>
-              <p className={styles.expCompany}>ISMT College, Butwal, Nepal · University of Sunderland</p>
-              <ul className={styles.expList}><li>Expected graduation: 2028</li></ul>
-            </div>
-            <div className={styles.experienceCard}>
-              <div className={styles.expMeta}><span className={styles.expPeriod}>2021</span></div>
-              <h3 className={styles.expRole}>+2 Computer Science</h3>
-              <p className={styles.expCompany}>New Horizon College, Drivertole, Butwal</p>
-            </div>
-          </div>
-        </section>
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}><span className={styles.sectionNumber}>03</span><h2 className={styles.sectionTitle}>Skills</h2></div>
-          <div className={styles.sectionBody}>
-            <div className={styles.skillsGrid}>
-              <div className={styles.skillCategory}><h4 className={styles.skillTitle}>Languages</h4><div className={styles.skillTags}>{['JavaScript', 'TypeScript', 'Java', 'Dart', 'SQL', 'C#', 'Python', 'PHP', 'Ruby (Learning)'].map(x => <span className={styles.skillTag} key={x}>{x}</span>)}</div></div>
-              <div className={styles.skillCategory}><h4 className={styles.skillTitle}>Development &amp; AI</h4><div className={styles.skillTags}>{['React', 'Next.js', 'Flutter', 'Web Development', 'Mobile App Development', 'AI & Machine Learning with Python'].map(x => <span className={styles.skillTag} key={x}>{x}</span>)}</div></div>
-              <div className={styles.skillCategory}><h4 className={styles.skillTitle}>Networking &amp; Security</h4><div className={styles.skillTags}>{['Networking Fundamentals', 'Burp Suite'].map(x => <span className={styles.skillTag} key={x}>{x}</span>)}</div></div>
-              <div className={styles.skillCategory}><h4 className={styles.skillTitle}>Design</h4><div className={styles.skillTags}>{['Figma', 'Canva', 'UI/UX Design'].map(x => <span className={styles.skillTag} key={x}>{x}</span>)}</div></div>
-              <div className={styles.skillCategory}><h4 className={styles.skillTitle}>Tools</h4><div className={styles.skillTags}>{['Git', 'GitHub', 'Linux'].map(x => <span className={styles.skillTag} key={x}>{x}</span>)}</div></div>
-            </div>
-          </div>
-        </section>
-        <section className={styles.section}>
-          <div className={styles.sectionHeader}><span className={styles.sectionNumber}>04</span><h2 className={styles.sectionTitle}>Current Focus</h2></div>
-          <div className={styles.sectionBody}>
-            <p className={styles.paragraph}>I’m open to internship and entry-level opportunities in networking, full-stack development and general software development. I’m looking to contribute to real projects, collaborate with a team and keep improving through practical experience.</p>
-          </div>
-        </section>
-      </div>
-      <footer className={styles.footer}><Link href="/projects" className={styles.footerLink}>View my projects →</Link></footer>
-    </div>
-  </div>
-);
+type Education = { period: string; qualification: string; institution: string; note?: string };
+type SkillGroup = { category: string; items: string[] };
+type AboutContent = { intro: string[]; education: Education[]; skills: SkillGroup[]; focus: string };
 
-export default AboutPage;
+const fallbackAbout: AboutContent = {
+  intro: [
+    'I’m Pratik Poudel, an undergraduate Information Technology student focused on Computer Systems Engineering. I enjoy turning what I learn into practical software and technology projects.',
+    'I build and explore projects across mobile, desktop, web and embedded development, while strengthening my foundations in networking and computer systems. My technical interests also include AI and machine learning with Python. I’m interested in internship and entry-level opportunities where I can contribute to a team, learn from real projects and deliver useful work.'
+  ],
+  education: [
+    { period: '2025 — Present', qualification: 'BSc (Hons) Information Technology — Computer Systems Engineering', institution: 'ISMT College, Butwal, Nepal · University of Sunderland', note: 'Expected graduation: 2028' },
+    { period: '2021', qualification: '+2 Computer Science', institution: 'New Horizon College, Drivertole, Butwal' }
+  ],
+  skills: [
+    { category: 'Languages', items: ['JavaScript', 'TypeScript', 'Java', 'Dart', 'SQL', 'C#', 'Python', 'PHP', 'Ruby (Learning)'] },
+    { category: 'Development & AI', items: ['React', 'Next.js', 'Flutter', 'Web Development', 'Mobile App Development', 'AI & Machine Learning with Python'] },
+    { category: 'Networking & Security', items: ['Networking Fundamentals', 'Burp Suite'] },
+    { category: 'Design', items: ['Figma', 'Canva', 'UI/UX Design'] },
+    { category: 'Tools', items: ['Git', 'GitHub', 'Linux'] },
+    { category: 'Databases', items: ['PostgreSQL', 'MongoDB (Learning)'] }
+  ],
+  focus: 'I’m open for hire or internship. I’m looking to contribute to real projects, collaborate with a team and keep improving through practical experience.'
+};
+
+export default function AboutPage() {
+  const [content, setContent] = useState<AboutContent>(fallbackAbout);
+
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    let active = true;
+    void supabase.from('site_settings').select('value').eq('key', 'about_page').eq('is_public', true).maybeSingle()
+      .then(({ data, error }) => {
+        if (!active || error || !data?.value) return;
+        const value = data.value as Partial<AboutContent>;
+        setContent({
+          intro: Array.isArray(value.intro) ? value.intro : fallbackAbout.intro,
+          education: Array.isArray(value.education) ? value.education : fallbackAbout.education,
+          skills: Array.isArray(value.skills) ? value.skills : fallbackAbout.skills,
+          focus: typeof value.focus === 'string' ? value.focus : fallbackAbout.focus,
+        });
+      });
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.container}>
+        <header className={styles.header}>
+          <div className={styles.headerContent}>
+            <div className={styles.headerText}>
+              <h1 className={styles.name}>Pratik Poudel</h1>
+              <p className={styles.role}>BSc (Hons) Information Technology — Computer Systems Engineering</p>
+              <div className={styles.location}><span className={styles.dot} />Siddharthanagar, Bhairahawa, Nepal</div>
+            </div>
+          </div>
+          <div className={styles.headerActions}>
+            <a href="https://github.com/pyatrick666" target="_blank" rel="noopener noreferrer" className={styles.iconButton} aria-label="GitHub profile"><VscGithub size={20} /></a>
+            <Link href="/contact" className={styles.iconButton} aria-label="Contact me"><VscMail size={20} /></Link>
+          </div>
+        </header>
+        <div className={styles.content}>
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}><span className={styles.sectionNumber}>01</span><h2 className={styles.sectionTitle}>About</h2></div>
+            <div className={styles.sectionBody}>
+              {content.intro.map((paragraph, index) => <p className={styles.paragraph} key={index}>{paragraph}</p>)}
+            </div>
+          </section>
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}><span className={styles.sectionNumber}>02</span><h2 className={styles.sectionTitle}>Education</h2></div>
+            <div className={styles.sectionBody}>
+              {content.education.map((item, index) => (
+                <div className={styles.experienceCard} key={index}>
+                  <div className={styles.expMeta}><span className={styles.expPeriod}>{item.period}</span></div>
+                  <h3 className={styles.expRole}>{item.qualification}</h3>
+                  <p className={styles.expCompany}>{item.institution}</p>
+                  {item.note && <ul className={styles.expList}><li>{item.note}</li></ul>}
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}><span className={styles.sectionNumber}>03</span><h2 className={styles.sectionTitle}>Skills</h2></div>
+            <div className={styles.sectionBody}>
+              <div className={styles.skillsGrid}>
+                {content.skills.map(group => (
+                  <div className={styles.skillCategory} key={group.category}>
+                    <h4 className={styles.skillTitle}>{group.category}</h4>
+                    <div className={styles.skillTags}>{group.items.map(item => <span className={styles.skillTag} key={item}>{item}</span>)}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}><span className={styles.sectionNumber}>04</span><h2 className={styles.sectionTitle}>Current Focus</h2></div>
+            <div className={styles.sectionBody}><p className={styles.paragraph}>{content.focus}</p></div>
+          </section>
+        </div>
+        <footer className={styles.footer}><Link href="/projects" className={styles.footerLink}>View my projects →</Link></footer>
+      </div>
+    </div>
+  );
+}
