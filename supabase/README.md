@@ -44,8 +44,8 @@ A publishable key is designed for browser use. RLS remains the authorization bou
 
 ## Provision the first administrator
 
-1. Create your own account through Supabase Auth once the Studio login screen is implemented.
-2. Locate that exact user in the Supabase Auth users list.
+1. In Supabase Dashboard → Authentication → Users, create or invite your own administrator account. The website intentionally has no public sign-up route.
+2. Locate that exact user in the Auth users list.
 3. Copy its UUID.
 4. As the project owner, run this statement in the Supabase SQL editor, replacing the placeholder with the verified UUID:
 
