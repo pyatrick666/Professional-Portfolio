@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { VscArrowRight, VscCode, VscGithub, VscGlobe, VscLayers, VscMail, VscRocket, VscShield, VscTerminal } from 'react-icons/vsc';
+import Image from 'next/image';
+import { VscArrowRight, VscCode, VscGithub, VscGlobe, VscLayers, VscRocket, VscShield, VscTerminal } from 'react-icons/vsc';
 import { useEffect, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/EcosystemPage.module.css';
@@ -79,7 +80,7 @@ export default function EcosystemPage() {
 
       <section className={styles.section}>
         <div className={styles.sectionHead}><div><p className={styles.kicker}>02 / SELECTED BUILDS</p><h2>Projects with something to show</h2></div><Link href="/projects" className={styles.textLink}>All projects <VscArrowRight /></Link></div>
-        <div className={styles.projectList}>{(publishedProjects.length ? publishedProjects.map(project => ({name:project.title,detail:project.summary,href:project.demo_url || project.repository_url || 'https://github.com/pyatrick666',state:'PUBLISHED',key:project.id,image:publishedMedia.find(item=>item.project_id===project.id)})) : projects.map(project => ({name:project.name,detail:project.detail,href:project.href,state:project.state,key:project.name,image:undefined}))).map((project, index) => <a href={project.href} target="_blank" rel="noreferrer" className={styles.projectRow} key={project.key}><span className={styles.projectIndex}>0{index + 1}</span><span className={styles.projectInfo}>{project.image && <img className={styles.projectThumb} src={getSupabaseBrowserClient()?.storage.from('portfolio-media').getPublicUrl(project.image.storage_path).data.publicUrl} alt={project.image.alt_text} loading="lazy" />}<span className={styles.projectText}><strong>{project.name}</strong><small>{project.detail}</small></span></span><span className={styles.projectState}>{project.state}</span><VscArrowRight /></a>)}</div>
+        <div className={styles.projectList}>{(publishedProjects.length ? publishedProjects.map(project => ({name:project.title,detail:project.summary,href:project.demo_url || project.repository_url || 'https://github.com/pyatrick666',state:'PUBLISHED',key:project.id,image:publishedMedia.find(item=>item.project_id===project.id)})) : projects.map(project => ({name:project.name,detail:project.detail,href:project.href,state:project.state,key:project.name,image:undefined}))).map((project, index) => <a href={project.href} target="_blank" rel="noreferrer" className={styles.projectRow} key={project.key}><span className={styles.projectIndex}>0{index + 1}</span><span className={styles.projectInfo}>{project.image && <Image className={styles.projectThumb} src={getSupabaseBrowserClient()?.storage.from('portfolio-media').getPublicUrl(project.image.storage_path).data.publicUrl ?? ''} alt={project.image.alt_text} width={152} height={108} unoptimized />}<span className={styles.projectText}><strong>{project.name}</strong><small>{project.detail}</small></span></span><span className={styles.projectState}>{project.state}</span><VscArrowRight /></a>)}</div>
       </section>
 
       {publishedSkills.length > 0 && <section className={styles.section}>
