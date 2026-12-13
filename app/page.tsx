@@ -29,6 +29,8 @@ export default function HomePage() {
             I build practical software and technology projects across web, mobile and desktop.
           </p>
 
+          <div className={styles.availabilityBanner} role="status"><span aria-hidden="true" /> Open to hire, internships and teamwork</div>
+
           <div className={styles.heroActions}>
             <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className={styles.primary}>
               <VscFilePdf /> View Resume
