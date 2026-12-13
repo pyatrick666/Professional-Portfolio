@@ -7,7 +7,7 @@ import styles from '@/styles/OpportunityForm.module.css';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-export default function OpportunityForm() {
+export default function OpportunityForm({ email = 'pyatrick666@gmail.com', title = 'Have an opportunity?', description = 'Hiring, offering an internship, building a team, or planning a project? Send a short introduction and I’ll get back to you.' }: { email?: string; title?: string; description?: string }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [feedback, setFeedback] = useState('');
 
@@ -17,7 +17,7 @@ export default function OpportunityForm() {
     if (!form.reportValidity()) return;
     if (!SUPABASE_URL || !SUPABASE_KEY) {
       setStatus('error');
-      setFeedback('The contact service is not configured yet. Please email pyatrick666@gmail.com directly.');
+      setFeedback(`The contact service is not configured yet. Please email ${email} directly.`);
       return;
     }
 
@@ -47,7 +47,7 @@ export default function OpportunityForm() {
       setFeedback('Message received. Thank you for reaching out — I’ll get back to you.');
     } catch (error) {
       setStatus('error');
-      setFeedback(error instanceof Error ? error.message : 'Something went wrong. Please email pyatrick666@gmail.com.');
+      setFeedback(error instanceof Error ? error.message : `Something went wrong. Please email ${email}.`);
     }
   };
 
@@ -55,8 +55,8 @@ export default function OpportunityForm() {
     <section className={styles.section} aria-labelledby="opportunity-title">
       <div className={styles.heading}>
         <span className={styles.eyebrow}>Work together</span>
-        <h2 id="opportunity-title">Have an opportunity?</h2>
-        <p>Hiring, offering an internship, building a team, or planning a project? Send a short introduction and I’ll get back to you.</p>
+        <h2 id="opportunity-title">{title}</h2>
+        <p>{description}</p>
       </div>
 
       <form className={styles.form} onSubmit={handleSubmit}>
