@@ -1,6 +1,8 @@
 import styles from '@/styles/ContactCode.module.css';
 
-const contactItems = [
+export type ContactSocial = { social: string; link: string; href: string };
+
+const contactItems: ContactSocial[] = [
   {
     social: 'website',
     link: 'pratikpoudel.info.np',
@@ -38,13 +40,13 @@ const contactItems = [
   },
 ];
 
-const ContactCode = () => {
+const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
   return (
     <div className={styles.code}>
       <p className={styles.line}>
         <span className={styles.className}>.socials</span> &#123;
       </p>
-      {contactItems.map((item, index) => (
+      {items.map((item, index) => (
         <p className={styles.line} key={index}>
           &nbsp;&nbsp;&nbsp;{item.social}:{' '}
           <a href={item.href} target="_blank" rel="noopener noreferrer">
