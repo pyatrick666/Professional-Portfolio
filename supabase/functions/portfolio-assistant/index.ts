@@ -24,7 +24,8 @@ Deno.serve(async (request) => {
   const apiKey = Deno.env.get("OPENAI_API_KEY");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!apiKey || !supabaseUrl || !anonKey) {
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!apiKey || !supabaseUrl || !anonKey || !serviceRoleKey) {
     return Response.json({ error: "The portfolio assistant has not been configured by the administrator yet." }, { status: 503, headers });
   }
 
@@ -40,8 +41,15 @@ Deno.serve(async (request) => {
       if (!["user", "assistant"].includes(role ?? "") || !content || content.length > 1000) {
         throw new Error("Each message must be a valid user or assistant message under 1,000 characters.");
       }
-      return { role, content };
+      return { role: role as "user" | "assistant", content };
     });
+
+    const clientIp = (request.headers.get("x-forwarded-for") ?? request.headers.get("cf-connecting-ip") ?? "unknown").split(",")[0].trim();
+    const hashBuffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("portfolio-assistant:" + clientIp));
+    const ipHash = Array.from(new Uint8Array(hashBuffer)).map(byte => byte.toString(16).padStart(2, "0")).join("");
+    const adminClient = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
+    const { data: allowed, error: rateLimitError } = await adminClient.rpc("consume_contact_rate_limit", { p_ip_hash: ipHash });
+    if (rateLimitError || allowed !== true) return Response.json({ error: "You’ve reached the assistant’s short-term message limit. Please try again in a few minutes." }, { status: 429, headers });
 
     const supabase = createClient(supabaseUrl, anonKey, { auth: { persistSession: false } });
     const [projectsResult, skillsResult] = await Promise.all([
