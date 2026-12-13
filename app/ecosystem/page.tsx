@@ -1,0 +1,63 @@
+'use client';
+
+import Link from 'next/link';
+import { VscArrowRight, VscCode, VscGithub, VscGlobe, VscLayers, VscMail, VscRocket, VscShield, VscTerminal } from 'react-icons/vsc';
+import styles from '@/styles/EcosystemPage.module.css';
+
+const workspaces = [
+  { icon: VscCode, title: 'Full-stack studio', tag: 'BUILD', copy: 'Web applications, APIs, databases and practical product experiments.', href: '/projects', tone: 'blue' },
+  { icon: VscRocket, title: 'AI & automation lab', tag: 'EXPERIMENT', copy: 'Python, machine learning concepts and useful workflow automation.', href: 'https://github.com/pyatrick666', tone: 'violet' },
+  { icon: VscShield, title: 'Networking & security', tag: 'LEARN', copy: 'Networking fundamentals, security concepts and safe lab-based practice.', href: 'https://github.com/pyatrick666', tone: 'green' },
+  { icon: VscLayers, title: 'DevOps workspace', tag: 'IN PROGRESS', copy: 'Git workflows, CI/CD, deployment notes and infrastructure learning.', href: 'https://github.com/pyatrick666', tone: 'orange' },
+];
+
+const projects = [
+  { name: 'ChessMate', detail: 'Flutter · Mobile application', href: 'https://pyatrick666.itch.io/chessmate', state: 'PROJECT' },
+  { name: '360° Cyber Awareness', detail: 'Web · Interactive learning', href: 'https://pyatrick666.github.io/360-VR-/', state: 'PROJECT' },
+  { name: 'Raspberry Pi Pico', detail: 'RP2040 · Embedded systems', href: 'https://github.com/pyatrick666/RaspberryPi-PICO', state: 'PROJECT' },
+  { name: 'CarRentalApp', detail: 'C# · Windows desktop', href: 'https://github.com/pyatrick666/CarRentalApp', state: 'PROJECT' },
+];
+
+export default function EcosystemPage() {
+  return (
+    <main className={styles.page}>
+      <div className={styles.topline}><span><i /> PERSONAL DEVELOPER WORKSPACE</span><Link href="/">← Back to VS Code portfolio</Link></div>
+      <section className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <p className={styles.kicker}>PRATIK.POUDEL / DEVELOPER ECOSYSTEM</p>
+          <h1>Build. Learn.<br /><em>Ship useful things.</em></h1>
+          <p className={styles.lede}>A working map of my software projects, technical explorations and the systems I’m learning to build. One place for the work behind the portfolio.</p>
+          <div className={styles.heroActions}><Link href="/projects" className={styles.primary}>Explore projects <VscArrowRight /></Link><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer" className={styles.ghost}><VscGithub /> GitHub profile</a></div>
+        </div>
+        <div className={styles.terminal}>
+          <div className={styles.terminalHead}><span /><span /><span /><small>pratik@workspace — zsh</small></div>
+          <div className={styles.terminalBody}>
+            <p><b>➜</b> whoami</p><strong>Pratik Poudel</strong>
+            <p><b>➜</b> focus --current</p><span>Full-stack · AI · Networking · DevOps</span>
+            <p><b>➜</b> status</p><span className={styles.terminalOk}>● Open to internships & collaboration</span>
+            <p><b>➜</b> echo $LOCATION</p><span>Siddharthanagar, Nepal</span>
+            <p className={styles.cursorLine}><b>➜</b> <i /></p>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHead}><div><p className={styles.kicker}>01 / WORKSPACES</p><h2>Four areas of exploration</h2></div><span className={styles.muted}>A balanced technical focus</span></div>
+        <div className={styles.workspaceGrid}>
+          {workspaces.map((item) => { const Icon = item.icon; return <a className={styles.workspace} href={item.href} key={item.title}><div className={styles.workspaceTop}><span className={styles[item.tone]}><Icon /></span><small>{item.tag}</small></div><h3>{item.title}</h3><p>{item.copy}</p><span className={styles.cardArrow}>Open workspace <VscArrowRight /></span></a>; })}
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHead}><div><p className={styles.kicker}>02 / SELECTED BUILDS</p><h2>Projects with something to show</h2></div><Link href="/projects" className={styles.textLink}>All projects <VscArrowRight /></Link></div>
+        <div className={styles.projectList}>{projects.map((project, index) => <a href={project.href} target="_blank" rel="noreferrer" className={styles.projectRow} key={project.name}><span className={styles.projectIndex}>0{index + 1}</span><span className={styles.projectInfo}><strong>{project.name}</strong><small>{project.detail}</small></span><span className={styles.projectState}>{project.state}</span><VscArrowRight /></a>)}</div>
+      </section>
+
+      <section className={styles.bottomGrid}>
+        <div className={styles.noteCard}><p className={styles.kicker}>03 / CURRENT DIRECTION</p><h2>Learning by building, not collecting badges.</h2><p>My current coursework includes Database Development and DevOps & Agile Development. I’m using projects to turn concepts into practical experience and keeping the difference between demonstrated skills and active learning clear.</p><Link href="/about" className={styles.textLink}>More about my background <VscArrowRight /></Link></div>
+        <div className={styles.contactCard}><VscTerminal className={styles.contactIcon} /><p className={styles.kicker}>04 / LET’S CONNECT</p><h2>Have a useful problem to solve?</h2><p>I’m open to internship opportunities, team projects and professional connections.</p><a href="mailto:pyatrick666@gmail.com?subject=Developer%20Ecosystem%20Enquiry" className={styles.primary}>Start a conversation <VscArrowRight /></a></div>
+      </section>
+      <footer className={styles.footer}><span>© {new Date().getFullYear()} Pratik Poudel</span><span><VscGlobe /> pratikpoudel.info.np</span><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer">Open source work <VscArrowRight /></a></footer>
+    </main>
+  );
+}
