@@ -6,7 +6,7 @@ import { VscFolderOpened, VscGithub, VscLinkExternal } from 'react-icons/vsc';
 import ProjectCard from '@/components/ProjectCard';
 import { projects as fallbackProjects } from '@/data/projects';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { Project } from '@/types';
+import type { Project } from '@/types';
 
 import styles from '@/styles/ProjectsPage.module.css';
 
@@ -23,17 +23,13 @@ type DatabaseProject = {
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>(fallbackProjects);
-  const [loading, setLoading] = useState(true);
   const [usingDatabase, setUsingDatabase] = useState(false);
 
   useEffect(() => {
     let active = true;
     const loadProjects = async () => {
       const supabase = getSupabaseBrowserClient();
-      if (!supabase) {
-        if (active) setLoading(false);
-        return;
-      }
+      if (!supabase) return;
 
       const { data, error } = await supabase
         .from('projects')
@@ -44,10 +40,7 @@ export default function ProjectsPage() {
         .order('created_at', { ascending: false });
 
       if (!active) return;
-      if (error) {
-        setLoading(false);
-        return;
-      }
+      if (error) return;
 
       const rows = (data ?? []) as DatabaseProject[];
       const mapped: Project[] = rows.map((row) => {
@@ -65,7 +58,6 @@ export default function ProjectsPage() {
 
       setProjects(mapped);
       setUsingDatabase(true);
-      setLoading(false);
     };
 
     void loadProjects();
@@ -79,7 +71,7 @@ export default function ProjectsPage() {
           <div className={styles.headerTop}>
             <div className={styles.iconWrapper}><VscFolderOpened className={styles.icon} size={24} /></div>
             <div className={styles.meta}>
-              <span className={styles.count}>{loading ? 'Loading projects…' : `${projects.length} Projects`}</span>
+              <span className={styles.count}>{projects.length} Projects</span>
             </div>
           </div>
           <div className={styles.headerContent}>
