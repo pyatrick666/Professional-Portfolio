@@ -183,3 +183,34 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
   .homeIdentity h1{font-size:34px}
   .homeActions{align-items:stretch}
 }
+
+
+/* Consistent alignment for the three homepage actions */
+.homeActions{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:12px;
+  width:100%;
+  max-width:620px;
+  margin-top:10px;
+}
+.homeActions > a{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  padding:0 14px;
+  justify-content:center;
+  white-space:nowrap;
+}
+@media(max-width:620px){
+  .homeActions{
+    grid-template-columns:1fr;
+    max-width:100%;
+    gap:10px;
+  }
+  .homeActions > a{
+    min-height:46px;
+  }
+}
