@@ -7,6 +7,10 @@ on:
     branches: [feature/developer-ecosystem-foundation]
   workflow_dispatch:
 
+concurrency:
+  group: portfolio-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
