@@ -2,45 +2,60 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { VscFilePdf } from 'react-icons/vsc';
+import { VscArrowRight, VscFilePdf } from 'react-icons/vsc';
 import styles from '@/styles/EcosystemPage.module.css';
 
 export default function HomePage() {
   return (
-    <main className={styles.page}>
-      <section className={styles.hero} id="top">
-        <div className={styles.heroCopy}>
-          <div className={styles.identity}>
+    <main className={styles.homePage}>
+      <section className={styles.homeHero} id="top" aria-labelledby="home-title">
+        <div className={styles.homeIntro}>
+          <div className={styles.homeEyebrow}>
+            <span className={styles.homeEyebrowLine} />
+            PERSONAL PORTFOLIO
+          </div>
+
+          <div className={styles.homeIdentity}>
             <Image
               src="/profile.jpg"
               alt="Pratik Poudel"
               width={112}
               height={112}
               priority
-              className={styles.profilePhoto}
+              className={styles.homePortrait}
             />
-            <div className={styles.identityText}>
-              <h1>Pratik Poudel</h1>
+            <div>
+              <p className={styles.homeGreeting}>Hello, I'm</p>
+              <h1 id="home-title">Pratik Poudel<span>.</span></h1>
             </div>
           </div>
 
-          <p className={styles.lede}>
+          <p className={styles.homeDescription}>
             I build practical software and technology projects across web, mobile and desktop.
           </p>
 
-          <div className={styles.availabilityBanner} role="status"><span aria-hidden="true" /> Open to hire, internships and teamwork</div>
-
-          <div className={styles.heroActions}>
-            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className={styles.ghost}>
-              <VscFilePdf /> View Resume
-            </a>
-            <Link href="/projects" className={styles.ghost}>
-              View Projects
-            </Link>
-            <Link href="/contact" className={styles.primary}>
-              Contact Me
-            </Link>
+          <div className={styles.availabilityBanner} role="status">
+            <span aria-hidden="true" />
+            Open to hire, internships and teamwork
           </div>
+
+          <nav className={styles.homeActions} aria-label="Main links">
+            <Link href="/projects" className={styles.homePrimary}>
+              Explore my projects <VscArrowRight aria-hidden="true" />
+            </Link>
+            <Link href="/contact" className={styles.homeSecondary}>
+              Contact me
+            </Link>
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className={styles.homeResume}>
+              <VscFilePdf aria-hidden="true" /> View resume
+            </a>
+          </nav>
+        </div>
+
+        <div className={styles.homeAccent} aria-hidden="true">
+          <div className={styles.homeAccentRing} />
+          <div className={styles.homeAccentCore}>PP</div>
+          <span className={styles.homeAccentLabel}>BUILD · LEARN · CREATE</span>
         </div>
       </section>
     </main>
