@@ -71,7 +71,7 @@ export default function StudioPage() {
     setMessages(messageResult.data ?? []);
     setMedia(mediaResult.data ?? []);
     setMilestones(milestoneResult.data ?? []);
-    if (!mediaProjectId && projectResult.data?.[0]) setMediaProjectId(projectResult.data[0].id);
+    if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
     setLoading(false);
   }, [router]);
 
@@ -181,10 +181,10 @@ export default function StudioPage() {
     if (!window.confirm('Delete this project media file?')) return;
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
-    const { error: rowError } = await supabase.from('project_media').delete().eq('id', item.id);
-    if (rowError) { setNotice('Unable to remove the media record.'); return; }
     const { error: fileError } = await supabase.storage.from('portfolio-media').remove([item.storage_path]);
-    setNotice(fileError ? 'Media record removed, but the stored file could not be deleted.' : 'Media deleted.');
+    if (fileError) { setNotice('Unable to delete the stored file; the media record was kept.'); return; }
+    const { error: rowError } = await supabase.from('project_media').delete().eq('id', item.id);
+    setNotice(rowError ? 'File deleted, but its media record could not be removed.' : 'Media deleted.');
     await loadData();
   };
 
