@@ -40,6 +40,9 @@ export default function StudioPage() {
   const [editDemo, setEditDemo] = useState('');
   const [skillName, setSkillName] = useState('');
   const [skillCategory, setSkillCategory] = useState('Development');
+  const [editingSkillId, setEditingSkillId] = useState('');
+  const [editSkillName, setEditSkillName] = useState('');
+  const [editSkillCategory, setEditSkillCategory] = useState('Development');
   const [busy, setBusy] = useState(false);
   const [messageQuery, setMessageQuery] = useState('');
   const [messageFilter, setMessageFilter] = useState('all');
@@ -123,6 +126,27 @@ export default function StudioPage() {
     const { error } = await supabase.from('projects').update(patch).eq('id', id);
     setNotice(error ? 'Unable to update this project.' : 'Project updated.');
     if (!error) await loadData();
+  };
+
+  const beginSkillEdit = (skill: SkillRow) => {
+    setEditingSkillId(skill.id);
+    setEditSkillName(skill.name);
+    setEditSkillCategory(skill.category);
+  };
+
+  const saveSkillEdit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !editingSkillId) return;
+    setBusy(true); setNotice('');
+    const { error } = await supabase.from('skills').update({
+      name: editSkillName.trim(), category: editSkillCategory,
+    }).eq('id', editingSkillId);
+    setBusy(false);
+    if (error) { setNotice(error.message); return; }
+    setEditingSkillId('');
+    setNotice('Skill details updated.');
+    await loadData();
   };
 
   const updateSkill = async (id: string, patch: Partial<Pick<SkillRow, 'status' | 'published'>>) => {
@@ -269,7 +293,13 @@ export default function StudioPage() {
       </section>
       <section className={styles.panel} id="skills">
         <div className={styles.panelHead}><h2>Manage skills</h2><span>{skills.length} RECORDS</span></div>
-        {skills.length===0?<p className={styles.empty}>No skills added yet.</p>:<div className={styles.rows}>{skills.map(skill=><div className={styles.manageRow} key={skill.id}><div className={styles.manageInfo}><strong>{skill.name}</strong><small>{skill.category}</small></div><div className={styles.manageActions}><select aria-label={`Evidence status for ${skill.name}`} value={skill.status} onChange={e=>void updateSkill(skill.id,{status:e.target.value})}><option value="demonstrated">Demonstrated</option><option value="developing">Developing</option><option value="planned">Planned</option></select><button onClick={()=>void updateSkill(skill.id,{published:!skill.published})}>{skill.published?'Hide':'Publish'}</button><button onClick={()=>void deleteSkill(skill.id)}>Delete</button></div></div>)}</div>}
+        {editingSkillId && <form onSubmit={saveSkillEdit} className={styles.form}>
+          <div className={styles.panelHead}><h3>Edit skill</h3><button type="button" onClick={()=>setEditingSkillId('')}>Cancel</button></div>
+          <label>Skill name<input value={editSkillName} onChange={e=>setEditSkillName(e.target.value)} required maxLength={80}/></label>
+          <label>Category<select value={editSkillCategory} onChange={e=>setEditSkillCategory(e.target.value)}><option>Development</option><option>AI & Machine Learning</option><option>Networking & Security</option><option>DevOps & Cloud</option><option>Databases</option><option>Design</option><option>Languages</option><option>Tools</option></select></label>
+          <button disabled={busy}>Save skill changes <VscArrowRight /></button>
+        </form>}
+        {skills.length===0?<p className={styles.empty}>No skills added yet.</p>:<div className={styles.rows}>{skills.map(skill=><div className={styles.manageRow} key={skill.id}><div className={styles.manageInfo}><strong>{skill.name}</strong><small>{skill.category}</small></div><div className={styles.manageActions}><button onClick={()=>beginSkillEdit(skill)}>Edit</button><select aria-label={`Evidence status for ${skill.name}`} value={skill.status} onChange={e=>void updateSkill(skill.id,{status:e.target.value})}><option value="demonstrated">Demonstrated</option><option value="developing">Developing</option><option value="planned">Planned</option></select><button onClick={()=>void updateSkill(skill.id,{published:!skill.published})}>{skill.published?'Hide':'Publish'}</button><button onClick={()=>void deleteSkill(skill.id)}>Delete</button></div></div>)}</div>}
       </section>
 
       <section className={styles.panel} id="inbox">
