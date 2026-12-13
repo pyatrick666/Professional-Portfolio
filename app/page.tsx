@@ -43,12 +43,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} Pratik Poudel</span>
-        <span>pratikpoudel.info.np</span>
-        <Link href="/studio/login">Admin portal</Link>
-      </footer>
     </main>
   );
 }
