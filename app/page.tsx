@@ -31,13 +31,13 @@ export default function HomePage() {
           <div className={styles.availabilityBanner} role="status"><span aria-hidden="true" /> Open to hire, internships and teamwork</div>
 
           <div className={styles.heroActions}>
-            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className={styles.primary}>
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className={styles.ghost}>
               <VscFilePdf /> View Resume
             </a>
             <Link href="/projects" className={styles.ghost}>
               View Projects
             </Link>
-            <Link href="/contact" className={styles.ghost}>
+            <Link href="/contact" className={styles.primary}>
               Contact Me
             </Link>
           </div>
