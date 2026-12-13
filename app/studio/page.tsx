@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { VscArrowRight, VscSignOut, VscRefresh, VscBriefcase, VscSymbolClass, VscMail, VscShield } from 'react-icons/vsc';
+import { VscArrowRight, VscSignOut, VscRefresh, VscBriefcase, VscSymbolClass, VscMail, VscShield, VscBell } from 'react-icons/vsc';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/StudioPage.module.css';
 
@@ -308,6 +308,7 @@ export default function StudioPage() {
         <article><VscBriefcase /><span>Projects</span><strong>{projects.length}</strong><small>Recent records</small></article>
         <article><VscSymbolClass /><span>Skills</span><strong>{skills.length}</strong><small>Tracked skills</small></article>
         <article><VscMail /><span>Messages</span><strong>{messages.length}</strong><small>Recent enquiries</small></article>
+        <article><VscBell /><span>New enquiries</span><strong>{messages.filter(message=>message.status==='new').length}</strong><small>Awaiting your review</small></article>
       </section>
       <section className={styles.adminGrid}>
         <article className={styles.panel}>
