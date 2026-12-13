@@ -12,10 +12,10 @@ import styles from '@/styles/EcosystemPage.module.css';
 import PortfolioAssistant from '@/components/PortfolioAssistant';
 
 const workspaces = [
-  { icon: VscCode, title: 'Full-stack studio', tag: 'BUILD', copy: 'Web applications, APIs, databases and practical product experiments.', href: '/projects', tone: 'blue' },
-  { icon: VscRocket, title: 'AI & automation lab', tag: 'EXPERIMENT', copy: 'Python, machine learning concepts and useful workflow automation.', href: 'https://github.com/pyatrick666', tone: 'violet' },
-  { icon: VscShield, title: 'Networking & security', tag: 'LEARN', copy: 'Networking fundamentals, security concepts and safe lab-based practice.', href: 'https://github.com/pyatrick666', tone: 'green' },
-  { icon: VscLayers, title: 'DevOps workspace', tag: 'IN PROGRESS', copy: 'Git workflows, CI/CD, deployment notes and infrastructure learning.', href: 'https://github.com/pyatrick666', tone: 'orange' },
+  { icon: VscCode, title: 'Web & application development', tag: 'BUILDING', copy: 'Websites, booking flows and database-backed tools. Recent work includes React, Next.js and Supabase projects.', href: '/projects', tone: 'blue' },
+  { icon: VscRocket, title: 'Python, AI & automation', tag: 'EXPLORING', copy: 'Python projects, machine-learning concepts and small automation experiments. This is an area I’m continuing to develop.', href: 'https://github.com/pyatrick666', tone: 'violet' },
+  { icon: VscShield, title: 'Networking & security', tag: 'LEARNING', copy: 'Networking fundamentals, cyber-awareness work and security concepts practised in controlled learning environments.', href: 'https://github.com/pyatrick666', tone: 'green' },
+  { icon: VscLayers, title: 'DevOps & databases', tag: 'COURSEWORK', copy: 'Working through database development, Git workflows, CI/CD and deployment as part of my current studies and projects.', href: 'https://github.com/pyatrick666', tone: 'orange' },
 ];
 
 const fallbackProjects = [
@@ -83,14 +83,14 @@ export default function HomePage() {
           <div className={styles.identity}>
             <Image src="/profile.jpg" alt="Pratik Poudel" width={112} height={112} priority className={styles.profilePhoto} />
             <div className={styles.identityText}>
-              <p className={styles.kicker}>BSC (HONS) INFORMATION TECHNOLOGY · NEPAL</p>
+              <p className={styles.kicker}>INFORMATION TECHNOLOGY · COMPUTER SYSTEMS ENGINEERING</p>
               <h1>Pratik Poudel</h1>
               <p className={styles.role}>Full-stack development · AI · Networking · DevOps</p>
             </div>
           </div>
-          <p className={styles.heroStatement}>Build. Learn.<br /><em>Ship useful things.</em></p>
+          <p className={styles.heroStatement}>I like making<br /><em>technology useful.</em></p>
           <p className={styles.lede}>
-            I’m a Computer Systems Engineering student at ISMT College, Butwal, affiliated with the University of Sunderland. Based in Siddharthanagar, Bhairahawa, I build practical software—from Flutter mobile apps and desktop tools to web projects and embedded systems. I’m open to internships, team projects and professional connections.
+            I’m studying BSc (Hons) Information Technology at ISMT College in Butwal, Nepal, affiliated with the University of Sunderland. I’m based in Siddharthanagar, Bhairahawa. This site brings together the apps, websites and technical experiments I’ve worked on, along with the areas I’m currently learning. I’m looking for an internship where I can contribute, learn from a team and keep building.
           </p>
           <div className={styles.heroActions}>
             <Link href="/projects" className={styles.primary}>Explore projects <VscArrowRight /></Link>
@@ -115,14 +115,14 @@ export default function HomePage() {
       <section className={styles.section} id="assistant"><PortfolioAssistant /></section>
 
       <section className={styles.section} id="workspaces">
-        <div className={styles.sectionHead}><div><p className={styles.kicker}>01 / WORKSPACES</p><h2>Four areas of exploration</h2></div><span className={styles.muted}>A balanced technical focus</span></div>
+        <div className={styles.sectionHead}><div><p className={styles.kicker}>01 / WHAT I WORK ON</p><h2>Areas I spend time building and learning</h2></div><span className={styles.muted}>A balanced technical focus</span></div>
         <div className={styles.workspaceGrid}>
-          {workspaces.map(item => { const Icon = item.icon; return <a className={styles.workspace} href={item.href} key={item.title}><div className={styles.workspaceTop}><span className={styles[item.tone]}><Icon /></span><small>{item.tag}</small></div><h3>{item.title}</h3><p>{item.copy}</p><span className={styles.cardArrow}>Explore area <VscArrowRight /></span></a>; })}
+          {workspaces.map(item => { const Icon = item.icon; return <a className={styles.workspace} href={item.href} key={item.title}><div className={styles.workspaceTop}><span className={styles[item.tone]}><Icon /></span><small>{item.tag}</small></div><h3>{item.title}</h3><p>{item.copy}</p><span className={styles.cardArrow}>See related work <VscArrowRight /></span></a>; })}
         </div>
       </section>
 
       <section className={styles.section} id="projects">
-        <div className={styles.sectionHead}><div><p className={styles.kicker}>02 / SELECTED BUILDS</p><h2>Projects with something to show</h2></div><Link href="/projects" className={styles.textLink}>Project details <VscArrowRight /></Link></div>
+        <div className={styles.sectionHead}><div><p className={styles.kicker}>02 / PROJECTS</p><h2>A selection of things I’ve built</h2></div><Link href="/projects" className={styles.textLink}>Project details <VscArrowRight /></Link></div>
         <div className={styles.projectList}>
           {projects.map((project, index) => <a href={project.href} target="_blank" rel="noreferrer" className={styles.projectRow} key={project.key}>
             <span className={styles.projectIndex}>{String(index + 1).padStart(2, '0')}</span>
@@ -145,16 +145,16 @@ export default function HomePage() {
       </section>}
 
       {publishedSkills.length > 0 && <section className={styles.section} id="skills">
-        <div className={styles.sectionHead}><div><p className={styles.kicker}>04 / SKILL MAP</p><h2>Skills with a clear status</h2></div><span className={styles.muted}>Published from the private Studio</span></div>
+        <div className={styles.sectionHead}><div><p className={styles.kicker}>04 / SKILL MAP</p><h2>Skills with a clear status</h2></div><span className={styles.muted}>Skills and topics, with current status</span></div>
         <div className={styles.skillGroups}>{Array.from(new Set(publishedSkills.map(skill => skill.category))).map(category => <div className={styles.skillGroup} key={category}><h3>{category}</h3><div className={styles.skillChips}>{publishedSkills.filter(skill => skill.category === category).map(skill => <span className={styles.skillChip} key={skill.id}>{skill.name}<small>{skill.status}</small></span>)}</div></div>)}</div>
       </section>}
 
       <section className={styles.bottomGrid} id="contact">
-        <div className={styles.noteCard}><p className={styles.kicker}>04 / CURRENT DIRECTION</p><h2>Learning by building, not collecting badges.</h2><p>I’m studying Database Development and DevOps & Agile Development as part of my current coursework. I use projects to turn concepts into practical experience and keep demonstrated skills distinct from topics I’m actively learning.</p><Link href="/about" className={styles.textLink}>Education and background <VscArrowRight /></Link></div>
-        <div className={styles.contactCard}><VscTerminal className={styles.contactIcon} /><p className={styles.kicker}>05 / LET’S CONNECT</p><h2>Have a useful problem to solve?</h2><p>I’m open to internship opportunities, team projects and professional connections.</p><a href="mailto:pyatrick666@gmail.com?subject=Portfolio%20Enquiry" className={styles.primary}>Start a conversation <VscArrowRight /></a><div className={styles.socialLinks}><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer"><VscGithub /> GitHub</a><a href="https://www.linkedin.com/in/pratik-poudel-b3264a263/" target="_blank" rel="noreferrer">LinkedIn</a><a href="mailto:pyatrick666@gmail.com"><VscMail /> Email</a></div></div>
+        <div className={styles.noteCard}><p className={styles.kicker}>05 / CURRENT STUDIES</p><h2>What I’m working through now</h2><p>My current Stage 2 modules are CET253 Database Development and CET252 DevOps and Agile Development. I’m using coursework and personal projects to practise what I’m learning. The skills section above shows the status of each topic, rather than presenting everything as professional experience.</p><Link href="/about" className={styles.textLink}>Education and background <VscArrowRight /></Link></div>
+        <div className={styles.contactCard}><VscTerminal className={styles.contactIcon} /><p className={styles.kicker}>06 / CONTACT</p><h2>Let’s talk about an opportunity or project.</h2><p>If you’re hiring interns, building a team or have a project to discuss, feel free to get in touch.</p><a href="mailto:pyatrick666@gmail.com?subject=Portfolio%20Enquiry" className={styles.primary}>Start a conversation <VscArrowRight /></a><div className={styles.socialLinks}><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer"><VscGithub /> GitHub</a><a href="https://www.linkedin.com/in/pratik-poudel-b3264a263/" target="_blank" rel="noreferrer">LinkedIn</a><a href="mailto:pyatrick666@gmail.com"><VscMail /> Email</a></div></div>
       </section>
 
-      <footer className={styles.footer}><span>© {new Date().getFullYear()} Pratik Poudel</span><span><VscGlobe /> pratikpoudel.info.np</span><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer">Open source work <VscArrowRight /></a></footer>
+      <footer className={styles.footer}><span>© {new Date().getFullYear()} Pratik Poudel</span><span><VscGlobe /> pratikpoudel.info.np</span><a href="https://github.com/pyatrick666" target="_blank" rel="noreferrer">GitHub <VscArrowRight /></a><Link href="/studio/login" className={styles.footerAdmin}><VscShield /> Admin portal <VscArrowRight /></Link></footer>
     </main>
   );
 }
