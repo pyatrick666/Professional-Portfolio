@@ -4,7 +4,7 @@ This directory contains version-controlled database migrations and Edge Function
 
 ## Project boundary
 
-The portfolio uses its own Supabase project, separate from Hotel Grand Triveni and SajiloBillss.
+The portfolio uses its own Supabase project, separate from Hotel Grand Triveni and SajiloBillss. Do not reuse the other projects' credentials or database objects.
 
 - Project name: `pratik-developer-ecosystem`
 - Project ref: `drsetjcseofzsrjfjlut`
@@ -13,12 +13,14 @@ The portfolio uses its own Supabase project, separate from Hotel Grand Triveni a
 
 ## Applied migrations
 
-1. `migrations/202612130001_portfolio_foundation.sql` — portfolio tables, RLS, indexes, timestamp triggers and `portfolio-media` storage bucket.
+1. `migrations/202612130001_portfolio_foundation.sql` — core portfolio tables, RLS, indexes and timestamp triggers.
 2. `migrations/202612130002_contact_rate_limit.sql` — private hashed-IP rate-limit table and service-role-only rate-limit RPC.
-3. `migrations/202612130003_tighten_function_permissions.sql` — changes the admin-check helper to invoker rights, removes anonymous execute access and adds an explicit deny policy for rate-limit rows.
-4. `migrations/20261213171946_least_privilege_api_grants.sql` — revokes broad default table grants and explicitly grants public read-only access and authenticated admin operations, with RLS still enforced.
+3. `migrations/202612130003_tighten_function_permissions.sql` — invoker-rights admin helper and restricted function permissions.
+4. `migrations/20261213171946_least_privilege_api_grants.sql` — explicit least-privilege Data API grants.
+5. `migrations/20261213172343_portfolio_media_storage.sql` — public-delivery media bucket with admin-only object management policies.
+6. `migrations/20261213172620_consolidate_public_read_policies.sql` — role-specific public/authenticated read policies and admin write policies.
 
-All four migrations have been applied to the dedicated project.
+All six migrations have been applied to the dedicated project and verified in migration history.
 
 ## Contact submission function
 
@@ -39,7 +41,7 @@ The static app may use only these public values:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-The GitHub Pages build currently receives the project URL and publishable key from its workflow. For local development, copy `.env.example` to `.env.local` and use the project's publishable key.
+The GitHub Pages build currently receives the project URL and publishable key from its workflow. The publishable key is intentionally public; it is not a service-role secret. For local development, copy `.env.example` to `.env.local` and use the project's publishable key.
 
 A publishable key is designed for browser use. RLS remains the authorization boundary. Never expose service-role or secret keys, and never prefix them with `NEXT_PUBLIC_`.
 
@@ -58,11 +60,16 @@ on conflict (user_id) do nothing;
 
 No client-side policy permits self-registration as an administrator. Do not create a public admin-registration endpoint.
 
+## Current administrator account
+
+The allowlisted administrator account has already been provisioned in Supabase Auth and added to `admin_members`. Sign in with the matching Supabase Auth email and password at `/studio/login`. If you do not know the password, use the Supabase Auth password-reset flow; never create a second public sign-up path.
+
 ## Security notes
 
 - Anonymous visitors can read published portfolio content only.
 - Drafts and private contact messages are not publicly readable.
 - Only allowlisted administrators can manage portfolio content.
 - Contact messages are private; the browser cannot insert them directly.
-- Storage uploads and deletes require administrator membership.
+- Storage uploads, object listing, and deletion require administrator membership. Public media downloads work because the bucket is public; never upload private or sensitive files there.
+- The Supabase security advisor currently reports leaked-password protection disabled. Enable it in Authentication → Settings → Password Security before launch.
 - AI provider keys and other privileged credentials must stay in Edge Function secrets.
