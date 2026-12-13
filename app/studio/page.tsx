@@ -7,7 +7,7 @@ import { VscArrowRight, VscSignOut, VscRefresh, VscBriefcase, VscSymbolClass, Vs
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/StudioPage.module.css';
 
-type ProjectRow = { id: string; title: string; slug: string; status: string; summary: string; featured: boolean };
+type ProjectRow = { id: string; title: string; slug: string; status: string; summary: string; description: string; repository_url: string | null; demo_url: string | null; featured: boolean };
 type SkillRow = { id: string; name: string; category: string; status: string; published: boolean };
 type MessageRow = { id: string; name: string; email: string; opportunity: string | null; message: string; status: string; created_at: string };
 type MediaRow = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
@@ -37,6 +37,13 @@ export default function StudioPage() {
   const [projectSummary, setProjectSummary] = useState('');
   const [projectRepository, setProjectRepository] = useState('');
   const [projectDemo, setProjectDemo] = useState('');
+  const [editingProjectId, setEditingProjectId] = useState('');
+  const [editTitle, setEditTitle] = useState('');
+  const [editSlug, setEditSlug] = useState('');
+  const [editSummary, setEditSummary] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editRepository, setEditRepository] = useState('');
+  const [editDemo, setEditDemo] = useState('');
   const [skillName, setSkillName] = useState('');
   const [skillCategory, setSkillCategory] = useState('Development');
   const [busy, setBusy] = useState(false);
@@ -52,7 +59,7 @@ export default function StudioPage() {
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
     const [projectResult, skillResult, messageResult, mediaResult, milestoneResult] = await Promise.all([
-      supabase.from('projects').select('id,title,slug,status,summary,featured').order('created_at', { ascending: false }).limit(12),
+      supabase.from('projects').select('id,title,slug,status,summary,description,repository_url,demo_url,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('skills').select('id,name,category,status,published').order('category').order('name').limit(100),
       supabase.from('contact_messages').select('id,name,email,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(20),
       supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
@@ -90,6 +97,28 @@ export default function StudioPage() {
     setBusy(false);
     if (error) { setNotice(error.message); return; }
     setSkillName(''); setNotice('Skill added as an unpublished draft.'); await loadData();
+  };
+
+
+  const beginProjectEdit = (project: ProjectRow) => {
+    setEditingProjectId(project.id); setEditTitle(project.title); setEditSlug(project.slug);
+    setEditSummary(project.summary); setEditDescription(project.description ?? '');
+    setEditRepository(project.repository_url ?? ''); setEditDemo(project.demo_url ?? '');
+  };
+
+  const saveProjectEdit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !editingProjectId) return;
+    setBusy(true); setNotice('');
+    const { error } = await supabase.from('projects').update({
+      title: editTitle.trim(), slug: editSlug.trim(), summary: editSummary.trim(),
+      description: editDescription.trim(), repository_url: editRepository.trim() || null,
+      demo_url: editDemo.trim() || null,
+    }).eq('id', editingProjectId);
+    setBusy(false);
+    if (error) { setNotice(error.message); return; }
+    setEditingProjectId(''); setNotice('Project details saved.'); await loadData();
   };
 
   const updateProject = async (id: string, patch: Partial<Pick<ProjectRow, 'status' | 'featured'>>) => {
@@ -237,7 +266,18 @@ export default function StudioPage() {
       <section className={styles.panel}>
         <div className={styles.panelHead}><h2>Project publishing</h2><span>{projects.length} RECORDS</span></div>
         <p className={styles.hint}>Only publish a project when its description, repository/demo links and evidence are ready.</p>
-        {projects.length===0?<p className={styles.empty}>No project records yet. Create a draft above.</p>:<div className={styles.rows}>{projects.map(project=><div className={styles.manageRow} key={project.id}><div className={styles.manageInfo}><strong>{project.title}</strong><small>/{project.slug} · {project.summary}</small></div><div className={styles.manageActions}><span className={styles.status}>{project.status}</span><button onClick={()=>void updateProject(project.id,{status:project.status==='published'?'draft':'published'})}>{project.status==='published'?'Unpublish':'Publish'}</button><button onClick={()=>void updateProject(project.id,{featured:!project.featured})}>{project.featured?'Unfeature':'Feature'}</button><button onClick={()=>void updateProject(project.id,{status:'archived'})}>Archive</button></div></div>)}</div>}
+        {editingProjectId && <form onSubmit={saveProjectEdit} className={styles.form}>
+          <div className={styles.panelHead}><h3>Edit project details</h3><button type="button" onClick={()=>setEditingProjectId('')}>Cancel</button></div>
+          <label>Project title<input value={editTitle} onChange={e=>setEditTitle(e.target.value)} required maxLength={120}/></label>
+          <label>URL slug<input value={editSlug} onChange={e=>setEditSlug(e.target.value)} required pattern="[a-z0-9]+(-[a-z0-9]+)*"/></label>
+          <label>Short summary<textarea value={editSummary} onChange={e=>setEditSummary(e.target.value)} required maxLength={500}/></label>
+          <label>Full description<textarea value={editDescription} onChange={e=>setEditDescription(e.target.value)} maxLength={5000}/></label>
+          <label>Repository URL<input type="url" value={editRepository} onChange={e=>setEditRepository(e.target.value)}/></label>
+          <label>Live demo URL<input type="url" value={editDemo} onChange={e=>setEditDemo(e.target.value)}/></label>
+          <button disabled={busy}>Save project changes <VscArrowRight /></button>
+        </form>}
+
+        {projects.length===0?<p className={styles.empty}>No project records yet. Create a draft above.</p>:<div className={styles.rows}>{projects.map(project=><div className={styles.manageRow} key={project.id}><div className={styles.manageInfo}><strong>{project.title}</strong><small>/{project.slug} · {project.summary}</small></div><div className={styles.manageActions}><span className={styles.status}>{project.status}</span><button onClick={()=>beginProjectEdit(project)}>Edit</button><button onClick={()=>void updateProject(project.id,{status:project.status==='published'?'draft':'published'})}>{project.status==='published'?'Unpublish':'Publish'}</button><button onClick={()=>void updateProject(project.id,{featured:!project.featured})}>{project.featured?'Unfeature':'Feature'}</button><button onClick={()=>void updateProject(project.id,{status:'archived'})}>Archive</button></div></div>)}</div>}
       </section>
 
       <section className={styles.panel}>
