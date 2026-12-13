@@ -7,6 +7,7 @@ import {
   VscTerminal,
 } from 'react-icons/vsc';
 import { SiNextdotjs } from 'react-icons/si';
+import Link from 'next/link';
 
 import styles from '@/styles/Bottombar.module.css';
 
@@ -19,15 +20,10 @@ const Bottombar = ({ onTerminalToggle, isTerminalOpen }: BottombarProps) => {
   return (
     <footer className={styles.bottomBar}>
       <div className={styles.container}>
-        <a
-          href="https://github.com/pyatrick666/Professional-Portfolio"
-          target="_blank"
-          rel="noreferrer noopener"
-          className={styles.section}
-        >
+        <Link href="/studio/login" className={styles.section} aria-label="Open admin portal login">
           <VscSourceControl className={styles.icon} />
           <p>main</p>
-        </a>
+        </Link>
         <div className={styles.section}>
           <VscError className={styles.icon} />
           <p className={styles.errorText}>0</p>&nbsp;&nbsp;
