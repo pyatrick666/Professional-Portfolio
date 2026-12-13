@@ -73,7 +73,32 @@ export default function StudioPage() {
     setSkillName(''); setNotice('Skill added as an unpublished draft.'); await loadData();
   };
 
-  const updateProject = async (id: string, patch: Partial<Pick<ProjectRow, 'status' | 'featured'>>) => {\n    const supabase = getSupabaseBrowserClient();\n    if (!supabase) return;\n    const { error } = await supabase.from('projects').update(patch).eq('id', id);\n    setNotice(error ? 'Unable to update this project.' : 'Project updated.');\n    if (!error) await loadData();\n  };\n\n  const updateSkill = async (id: string, patch: Partial<Pick<SkillRow, 'status' | 'published'>>) => {\n    const supabase = getSupabaseBrowserClient();\n    if (!supabase) return;\n    const { error } = await supabase.from('skills').update(patch).eq('id', id);\n    setNotice(error ? 'Unable to update this skill.' : 'Skill updated.');\n    if (!error) await loadData();\n  };\n\n  const deleteSkill = async (id: string) => {\n    if (!window.confirm('Delete this skill record? This cannot be undone.')) return;\n    const supabase = getSupabaseBrowserClient();\n    if (!supabase) return;\n    const { error } = await supabase.from('skills').delete().eq('id', id);\n    setNotice(error ? 'Unable to delete this skill. It may be linked to a project.' : 'Skill deleted.');\n    if (!error) await loadData();\n  };\n\n  const updateMessage = async (id: string, status: string) => {
+  const updateProject = async (id: string, patch: Partial<Pick<ProjectRow, 'status' | 'featured'>>) => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const { error } = await supabase.from('projects').update(patch).eq('id', id);
+    setNotice(error ? 'Unable to update this project.' : 'Project updated.');
+    if (!error) await loadData();
+  };
+
+  const updateSkill = async (id: string, patch: Partial<Pick<SkillRow, 'status' | 'published'>>) => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const { error } = await supabase.from('skills').update(patch).eq('id', id);
+    setNotice(error ? 'Unable to update this skill.' : 'Skill updated.');
+    if (!error) await loadData();
+  };
+
+  const deleteSkill = async (id: string) => {
+    if (!window.confirm('Delete this skill record? This cannot be undone.')) return;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const { error } = await supabase.from('skills').delete().eq('id', id);
+    setNotice(error ? 'Unable to delete this skill. It may be linked to a project.' : 'Skill deleted.');
+    if (!error) await loadData();
+  };
+
+  const updateMessage = async (id: string, status: string) => {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     const { error } = await supabase.from('contact_messages').update({ status, reviewed_at: new Date().toISOString() }).eq('id', id);
