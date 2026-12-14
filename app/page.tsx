@@ -10,11 +10,6 @@ export default function HomePage() {
     <main className={styles.homePage}>
       <section className={styles.homeHero} id="top" aria-labelledby="home-title">
         <div className={styles.homeIntro}>
-          <div className={styles.homeEyebrow}>
-            <span className={styles.homeEyebrowLine} />
-            PERSONAL PORTFOLIO
-          </div>
-
           <div className={styles.homeIdentity}>
             <Image
               src="/profile.jpg"
