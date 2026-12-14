@@ -214,3 +214,14 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
     min-height:46px;
   }
 }
+
+
+/* Center the availability badge consistently on desktop and mobile */
+.availabilityBanner{
+  display:flex;
+  width:fit-content;
+  max-width:100%;
+  justify-content:center;
+  margin:0 auto 22px;
+  text-align:center;
+}
