@@ -12,3 +12,107 @@
 .panel{scroll-margin-top:82px;padding:18px}
 .adminGrid{scroll-margin-top:82px}
 @media(max-width:760px){.studioNav{top:0;gap:6px}.studioNav a{flex:1;justify-content:center;padding:9px 7px}.headerActions{flex-wrap:wrap}.headerActions button,.headerActions .siteLink{flex:1;justify-content:center}}
+
+
+/* Terminal-inspired hacker theme for the private Studio workspace */
+.studioPage,.loginPage{
+  --studio-neon:#72ff9b;
+  --studio-neon-soft:rgba(114,255,155,.14);
+  --studio-line:rgba(114,255,155,.22);
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% -15%,rgba(22,115,62,.22),transparent 48%),
+    linear-gradient(145deg,#050b08 0%,#08110d 52%,#050907 100%);
+  color:#d9f5e2;
+}
+.studioPage::before,.loginPage::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.17;
+  background-image:
+    linear-gradient(rgba(114,255,155,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(114,255,155,.055) 1px,transparent 1px),
+    repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.16) 4px);
+  background-size:34px 34px,34px 34px,100% 4px;
+  mask-image:linear-gradient(to bottom,black,transparent 88%);
+}
+.studioPage>*{position:relative;z-index:1}
+.studioPage .studioHeader,.studioPage .panel,.studioPage .denied,.loginPage .loginCard{
+  border-color:var(--studio-line);
+  background:rgba(5,18,11,.82);
+  box-shadow:0 0 0 1px rgba(114,255,155,.025),0 18px 55px rgba(0,0,0,.24);
+  backdrop-filter:blur(12px);
+}
+.studioPage .studioHeader h1,.loginPage .loginCard h1{
+  color:#e5ffec;
+  text-shadow:0 0 22px rgba(114,255,155,.18);
+}
+.studioPage .studioHeader h1::before{
+  content:"root@pratik:~$ ";
+  color:var(--studio-neon);
+  font: .43em var(--font-mono);
+  letter-spacing:0;
+  vertical-align:middle;
+}
+.studioPage .subtle,.studioPage .manageInfo small,.studioPage .empty,
+.studioPage .messageMeta,.studioPage .studioFooter,.studioPage .messageTop a{
+  color:#91ad99;
+}
+.studioPage .studioNav{background:rgba(5,11,8,.94);border-color:var(--studio-line)}
+.studioPage .studioNav a,.studioPage .siteLink,.studioPage .headerActions button,
+.studioPage .manageActions button,.studioPage .messageActions button,
+.studioPage .panelTools button,.studioPage .inboxFilters input,
+.studioPage .inboxFilters select,.studioPage .form input,
+.studioPage .form textarea,.studioPage .form select{
+  border-color:var(--studio-line);
+  background:rgba(2,10,6,.72);
+  color:#ccebd5;
+}
+.studioPage .studioNav a:hover,.studioPage .siteLink:hover,
+.studioPage .headerActions button:hover,.studioPage .manageActions button:hover,
+.studioPage .messageActions button:hover,.studioPage .panelTools button:hover{
+  border-color:var(--studio-neon);
+  color:var(--studio-neon);
+  box-shadow:0 0 14px rgba(114,255,155,.1);
+}
+.studioPage .panelHead h2,.studioPage .manageInfo strong,.studioPage .messageTop strong{
+  color:#dfffe7;
+}
+.studioPage .panelHead>span,.studioPage .status{
+  border-color:var(--studio-line);
+  color:var(--studio-neon);
+  background:rgba(114,255,155,.045);
+}
+.studioPage .form label{color:#a9cbb3}
+.studioPage .form input:focus,.studioPage .form textarea:focus,
+.studioPage .form select:focus,.studioPage .inboxFilters input:focus,
+.studioPage .inboxFilters select:focus{
+  border-color:var(--studio-neon);
+  box-shadow:0 0 0 3px rgba(114,255,155,.09),0 0 18px rgba(114,255,155,.08);
+}
+.studioPage .form button,.studioPage .denied button{
+  background:linear-gradient(135deg,#69f58f,#24b85d);
+  color:#031008;
+  box-shadow:0 0 22px rgba(65,232,116,.16);
+}
+.studioPage .headerActions .logout{border-color:rgba(255,112,112,.3);color:#ff9a9a}
+.studioPage .notice{border-color:var(--studio-line);background:rgba(114,255,155,.045);color:#c6ebd1}
+.studioPage .studioFooter a,.studioPage .panelTools button,.studioPage .studioNav a[aria-current="page"]{
+  color:var(--studio-neon);
+}
+.loginPage .eyebrow,.loginPage .lockIcon{color:var(--studio-neon)}
+.loginPage .lockIcon{background:var(--studio-neon-soft);border:1px solid var(--studio-line)}
+.loginPage .form label{color:#a9cbb3}
+.loginPage .form input{border-color:var(--studio-line);background:rgba(2,10,6,.72);color:#e2ffea}
+.loginPage .form input:focus{border-color:var(--studio-neon);box-shadow:0 0 0 3px rgba(114,255,155,.09)}
+.loginPage .form button{background:linear-gradient(135deg,#69f58f,#24b85d);color:#031008}
+.loginPage .back,.loginPage .footnote{color:#91ad99}
+.loginPage .back:hover{color:var(--studio-neon)}
+.studioPage button,.loginPage button,.studioPage a,.loginPage a{transition:border-color .18s ease,color .18s ease,background .18s ease,box-shadow .18s ease}
+@media(prefers-reduced-motion:reduce){
+  .studioPage button,.loginPage button,.studioPage a,.loginPage a{transition:none}
+}
