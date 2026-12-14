@@ -225,3 +225,137 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
   margin:0 auto 22px;
   text-align:center;
 }
+
+
+/* Premium homepage polish — keeps the existing structure and content */
+.homePage{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 76% 42%,rgba(76,133,255,.15),transparent 39%),
+    radial-gradient(ellipse at 9% 82%,rgba(79,193,166,.075),transparent 34%),
+    var(--main-bg);
+}
+.homePage::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.2;
+  background-image:linear-gradient(rgba(130,160,210,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(130,160,210,.055) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,transparent,black 24%,black 76%,transparent);
+}
+.homeHero{z-index:0}
+.homeIntro{
+  animation:homeIntroReveal .75s cubic-bezier(.2,.75,.25,1) both;
+}
+.homeIdentity h1{
+  text-wrap:balance;
+  text-shadow:0 8px 36px rgba(0,0,0,.18);
+}
+.homeIdentity h1 span{
+  display:inline-block;
+  text-shadow:0 0 24px color-mix(in srgb,var(--accent-color) 42%,transparent);
+}
+.homePortrait{
+  border:2px solid rgba(105,182,255,.72);
+  border-radius:50%;
+  box-shadow:0 0 0 6px rgba(105,182,255,.055),0 14px 42px rgba(25,91,190,.2);
+  transition:transform .35s ease,box-shadow .35s ease;
+}
+.homePortrait:hover{
+  transform:translateY(-3px) scale(1.025);
+  box-shadow:0 0 0 8px rgba(105,182,255,.075),0 18px 48px rgba(25,91,190,.28);
+}
+.availabilityBanner{
+  position:relative;
+  box-sizing:border-box;
+  min-height:48px;
+  padding:11px 20px;
+  border-color:rgba(79,193,166,.38);
+  background:linear-gradient(110deg,rgba(79,193,166,.12),rgba(79,193,166,.045));
+  box-shadow:0 8px 28px rgba(36,160,130,.07),inset 0 1px rgba(255,255,255,.035);
+  font-size:12px;
+  line-height:1.4;
+}
+.availabilityBanner span{
+  flex:0 0 8px;
+  animation:availabilityPulse 2.4s ease-in-out infinite;
+}
+.homeActions{gap:12px}
+.homePrimary,.homeSecondary,.homeResume{
+  min-height:52px;
+  border-radius:10px;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease;
+}
+.homePrimary{
+  box-shadow:0 9px 26px color-mix(in srgb,var(--accent-color) 22%,transparent);
+}
+.homePrimary:hover{
+  box-shadow:0 13px 32px color-mix(in srgb,var(--accent-color) 32%,transparent);
+}
+.homeSecondary{
+  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+}
+.homeSecondary:hover,.homeResume:hover{
+  background:rgba(105,182,255,.07);
+  box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+.homeResume{border-color:rgba(255,255,255,.055)}
+.homeAccent{
+  animation:homeAccentFloat 8s ease-in-out infinite;
+}
+.homeAccentRing{
+  box-shadow:0 0 100px rgba(70,130,255,.12),inset 0 0 80px rgba(70,130,255,.055);
+}
+.homeAccentCore{
+  box-shadow:0 20px 65px rgba(0,0,0,.2),0 0 55px rgba(105,182,255,.1);
+  transition:transform .35s ease,box-shadow .35s ease;
+}
+.homeAccent:hover .homeAccentCore{
+  transform:rotate(0deg) scale(1.045);
+  box-shadow:0 24px 75px rgba(0,0,0,.24),0 0 70px rgba(105,182,255,.16);
+}
+@keyframes homeIntroReveal{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes homeAccentFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-9px)}
+}
+@keyframes availabilityPulse{
+  0%,100%{box-shadow:0 0 8px rgba(79,193,166,.55)}
+  50%{box-shadow:0 0 15px rgba(79,193,166,.9)}
+}
+@media(max-width:620px){
+  .homePage{
+    background:
+      radial-gradient(ellipse at 50% 24%,rgba(76,133,255,.13),transparent 48%),
+      radial-gradient(ellipse at 10% 88%,rgba(79,193,166,.06),transparent 38%),
+      var(--main-bg);
+  }
+  .homePage::before{background-size:36px 36px;opacity:.13}
+  .homeIdentity{align-items:center}
+  .homePortrait{border-radius:50%}
+  .availabilityBanner{
+    width:fit-content;
+    max-width:100%;
+    min-height:46px;
+    padding:10px 16px;
+    margin:0 auto 22px;
+    font-size:11px;
+  }
+  .homeActions{gap:10px}
+  .homePrimary,.homeSecondary,.homeResume{min-height:48px}
+}
+@media(hover:none){
+  .homePortrait:hover{transform:none}
+  .homeAccent:hover .homeAccentCore{transform:rotate(-8deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .homeIntro,.homeAccent,.availabilityBanner span{animation:none!important}
+  .homePortrait,.homePrimary,.homeSecondary,.homeResume,.homeAccentCore{transition:none!important}
+}
