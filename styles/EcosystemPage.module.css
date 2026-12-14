@@ -359,3 +359,59 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
   .homeIntro,.homeAccent,.availabilityBanner span{animation:none!important}
   .homePortrait,.homePrimary,.homeSecondary,.homeResume,.homeAccentCore{transition:none!important}
 }
+
+
+/* Homepage role rotator and restrained network-inspired details */
+.homeRole{
+  position:relative;
+  display:grid;
+  min-height:1.55em;
+  margin:10px 0 0;
+  color:var(--accent-color);
+  font:11px var(--font-mono);
+  letter-spacing:.045em;
+}
+.homeRole span{
+  grid-area:1/1;
+  width:max-content;
+  max-width:100%;
+  opacity:0;
+  transform:translateY(7px);
+  animation:homeRoleCycle 9s ease-in-out infinite;
+}
+.homeRole span:nth-child(2){animation-delay:3s}
+.homeRole span:nth-child(3){animation-delay:6s}
+@keyframes homeRoleCycle{
+  0%,4%{opacity:0;transform:translateY(7px)}
+  9%,27%{opacity:1;transform:translateY(0)}
+  33%,100%{opacity:0;transform:translateY(-6px)}
+}
+.homeOrbitNode{
+  position:absolute;
+  z-index:1;
+  width:9px;height:9px;
+  border:1px solid rgba(105,182,255,.7);
+  border-radius:50%;
+  background:rgba(105,182,255,.22);
+  box-shadow:0 0 18px rgba(105,182,255,.5);
+  animation:homeNodeDrift 6s ease-in-out infinite;
+}
+.homeOrbitNodeOne{top:13%;left:24%}
+.homeOrbitNodeTwo{top:27%;right:9%;width:6px;height:6px;animation-delay:-1.5s}
+.homeOrbitNodeThree{bottom:22%;left:9%;width:7px;height:7px;animation-delay:-3s}
+.homeOrbitNodeFour{right:23%;bottom:9%;width:5px;height:5px;animation-delay:-4.5s}
+@keyframes homeNodeDrift{
+  0%,100%{transform:translate3d(0,0,0);opacity:.55}
+  50%{transform:translate3d(5px,-8px,0);opacity:1}
+}
+.homeDescription{max-width:540px;text-wrap:pretty}
+.homeActions > a{letter-spacing:.005em}
+@media(max-width:620px){
+  .homeRole{font-size:10px;margin-top:9px}
+  .homeRole span{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  .homeRole span{animation:none;opacity:1;transform:none}
+  .homeRole span:not(:first-child){display:none}
+  .homeOrbitNode{animation:none}
+}
