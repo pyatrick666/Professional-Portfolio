@@ -10,7 +10,6 @@ import styles from '@/styles/StudioPage.module.css';
 type ProjectRow = { id: string; title: string; slug: string; status: string; summary: string; description: string; repository_url: string | null; demo_url: string | null; featured: boolean };
 type MessageStatus = 'new' | 'reviewing' | 'replied' | 'archived';
 type MessageRow = { id: string; name: string; email: string; phone: string | null; organization: string | null; opportunity: string | null; message: string; status: MessageStatus; created_at: string };
-type MediaRow = { id: string; project_id: string; storage_path: string; media_type: 'image' | 'video' | 'diagram'; alt_text: string };
 
 export default function StudioPage() {
   const router = useRouter();
@@ -19,10 +18,6 @@ export default function StudioPage() {
   const [email, setEmail] = useState('');
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [messages, setMessages] = useState<MessageRow[]>([]);
-  const [media, setMedia] = useState<MediaRow[]>([]);
-  const [mediaProjectId, setMediaProjectId] = useState('');
-  const [mediaAlt, setMediaAlt] = useState('');
-  const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [notice, setNotice] = useState('');
   const [projectTitle, setProjectTitle] = useState('');
   const [projectSlug, setProjectSlug] = useState('');
@@ -50,16 +45,13 @@ export default function StudioPage() {
     const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
-    const [projectResult, messageResult, mediaResult] = await Promise.all([
+    const [projectResult, messageResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,description,repository_url,demo_url,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('contact_messages').select('id,name,email,phone,organization,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(100),
-      supabase.from('project_media').select('id,project_id,storage_path,media_type,alt_text').order('created_at', { ascending: false }).limit(100),
     ]);
-    if (projectResult.error || messageResult.error || mediaResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
+    if (projectResult.error || messageResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
     setProjects(projectResult.data ?? []);
     setMessages(messageResult.data ?? []);
-    setMedia(mediaResult.data ?? []);
-    if (projectResult.data?.[0]) setMediaProjectId(current => current || projectResult.data[0].id);
     setLoading(false);
   }, [router]);
 
@@ -116,39 +108,6 @@ export default function StudioPage() {
   };
 
 
-  const uploadMedia = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase || !mediaFile || !mediaProjectId) return;
-    const isVideo = mediaFile.type.startsWith('video/');
-    const allowed = ['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'];
-    if (!allowed.includes(mediaFile.type)) { setNotice('Use JPG, PNG, WebP, GIF, MP4 or WebM files.'); return; }
-    if (mediaFile.size > 25 * 1024 * 1024) { setNotice('The maximum file size is 25 MB.'); return; }
-    setBusy(true); setNotice('');
-    const extension = mediaFile.name.split('.').pop()?.toLowerCase() || (isVideo ? 'mp4' : 'jpg');
-    const path = `${mediaProjectId}/${crypto.randomUUID()}.${extension}`;
-    const { error: uploadError } = await supabase.storage.from('portfolio-media').upload(path, mediaFile, { contentType: mediaFile.type, upsert: false });
-    if (uploadError) { setBusy(false); setNotice(uploadError.message); return; }
-    const { error: rowError } = await supabase.from('project_media').insert({ project_id: mediaProjectId, storage_path: path, media_type: isVideo ? 'video' : 'image', alt_text: mediaAlt.trim() || mediaFile.name });
-    if (rowError) {
-      await supabase.storage.from('portfolio-media').remove([path]);
-      setBusy(false); setNotice(rowError.message); return;
-    }
-    setMediaFile(null); setMediaAlt(''); setBusy(false); setNotice('Media uploaded and linked to the project.');
-    await loadData();
-  };
-
-  const deleteMedia = async (item: MediaRow) => {
-    if (!window.confirm('Delete this project media file?')) return;
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const { error: fileError } = await supabase.storage.from('portfolio-media').remove([item.storage_path]);
-    if (fileError) { setNotice('Unable to delete the stored file; the media record was kept.'); return; }
-    const { error: rowError } = await supabase.from('project_media').delete().eq('id', item.id);
-    setNotice(rowError ? 'File deleted, but its media record could not be removed.' : 'Media deleted.');
-    await loadData();
-  };
-
   const downloadMessagesCsv = () => {
     const escapeCsv = (value: string) => `"${String(value ?? '').replace(/"/g, '""')}"`;
     const rows = [['Name','Email','Phone','Organization','Opportunity','Message','Status','Received'], ...messages.map(item => [item.name,item.email,item.phone ?? '',item.organization ?? '',item.opportunity ?? '',item.message,item.status,item.created_at])];
@@ -179,7 +138,7 @@ export default function StudioPage() {
     <main className={styles.studioPage}>
       <header className={styles.studioHeader}><div><h1>Admin portal</h1><p className={styles.subtle}>{email}</p></div><div className={styles.headerActions}><Link href="/" className={styles.siteLink}>View site <VscArrowRight /></Link><button className={styles.refresh} onClick={()=>{setLoading(true);void loadData();}}><VscRefresh /> Refresh</button><button className={styles.logout} onClick={signOut}><VscSignOut /> Sign out</button></div></header>
       <nav className={styles.studioNav} aria-label="Admin sections">
-<a href="#projects">Projects</a><a href="#media">Media</a><a href="#inbox">Messages</a>
+<a href="#projects">Projects</a><a href="#inbox">Messages</a>
       </nav>
       {notice && <p className={styles.notice} role="status">{notice}</p>}
       <section className={styles.adminGrid} id="projects">
@@ -212,17 +171,6 @@ export default function StudioPage() {
         {projects.length===0?<p className={styles.empty}>No project records yet. Create a draft above.</p>:<div className={styles.rows}>{projects.map(project=><div className={styles.manageRow} key={project.id}><div className={styles.manageInfo}><strong>{project.title}</strong><small>/{project.slug} · {project.summary}</small></div><div className={styles.manageActions}><span className={styles.status}>{project.status}</span><button onClick={()=>beginProjectEdit(project)}>Edit</button><button onClick={()=>void updateProject(project.id,{status:project.status==='published'?'draft':'published'})}>{project.status==='published'?'Unpublish':'Publish'}</button><button onClick={()=>void updateProject(project.id,{featured:!project.featured})}>{project.featured?'Unfeature':'Feature'}</button><button onClick={()=>void updateProject(project.id,{status:'archived'})}>Archive</button></div></div>)}</div>}
       </section>
 
-      <section className={styles.panel} id="media">
-        <div className={styles.panelHead}><h2>Project media</h2><span>{media.length} FILES</span></div>
-        
-        <form onSubmit={uploadMedia} className={styles.form}>
-          <label>Attach to project<select value={mediaProjectId} onChange={e=>setMediaProjectId(e.target.value)} required><option value="">Choose a project</option>{projects.map(project=><option key={project.id} value={project.id}>{project.title}</option>)}</select></label>
-          <label>Choose media file<input key={`media-file-${mediaFile?.name ?? 'empty'}`} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onChange={e=>setMediaFile(e.target.files?.[0] ?? null)} required /></label>
-          <label>Alternative text / caption<input value={mediaAlt} onChange={e=>setMediaAlt(e.target.value)} maxLength={180} placeholder="Describe what this screenshot shows" /></label>
-          <button disabled={busy || !mediaFile || !mediaProjectId}>{busy ? 'Uploading…' : 'Upload media'} <VscArrowRight /></button>
-        </form>
-        {media.length===0?<p className={styles.empty}>No project media uploaded yet.</p>:<div className={styles.rows}>{media.map(item=><div className={styles.manageRow} key={item.id}><div className={styles.manageInfo}><strong>{projects.find(project=>project.id===item.project_id)?.title ?? 'Project'}</strong><small>{item.media_type.toUpperCase()} · {item.alt_text}</small></div><div className={styles.manageActions}><button onClick={()=>void deleteMedia(item)}>Delete media</button></div></div>)}</div>}
-      </section>
       <section className={styles.panel} id="inbox">
         <div className={styles.panelHead}><h2>Private messages</h2><div className={styles.panelTools}><span>{messages.length} messages</span><button type="button" onClick={downloadMessagesCsv} disabled={!messages.length}>Export CSV</button></div></div>
         <div className={styles.inboxFilters}><input value={messageQuery} onChange={event=>setMessageQuery(event.target.value)} placeholder="Search name, email or message…" aria-label="Search enquiries"/><select value={messageFilter} onChange={event=>setMessageFilter(event.target.value)} aria-label="Filter enquiries"><option value="all">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="replied">Replied</option><option value="archived">Archived</option></select></div>
