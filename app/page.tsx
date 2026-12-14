@@ -31,7 +31,7 @@ export default function HomePage() {
           </div>
 
           <p className={styles.homeDescription}>
-            I build practical software and technology projects across web, mobile and desktop.
+            I’m an Information Technology student focused on Computer Systems Engineering, building practical projects across web, mobile and embedded development. I enjoy turning ideas into useful technology while growing my skills in software development and networking.
           </p>
 
           <div className={styles.availabilityBanner} role="status">
