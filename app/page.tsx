@@ -22,6 +22,11 @@ export default function HomePage() {
             <div>
               <p className={styles.homeGreeting}>Hello, I&apos;m</p>
               <h1 id="home-title">Pratik Poudel<span>.</span></h1>
+              <p className={styles.homeRole} aria-label="Computer Systems Engineering student exploring web and mobile development, networking and technology">
+                <span aria-hidden="true">Computer Systems Engineering</span>
+                <span aria-hidden="true">Web &amp; Mobile Development</span>
+                <span aria-hidden="true">Networking &amp; Technology</span>
+              </p>
             </div>
           </div>
 
@@ -50,6 +55,10 @@ export default function HomePage() {
         <div className={styles.homeAccent} aria-hidden="true">
           <div className={styles.homeAccentRing} />
           <div className={styles.homeAccentCore}>PP</div>
+          <span className={styles.homeOrbitNode + ' ' + styles.homeOrbitNodeOne} />
+          <span className={styles.homeOrbitNode + ' ' + styles.homeOrbitNodeTwo} />
+          <span className={styles.homeOrbitNode + ' ' + styles.homeOrbitNodeThree} />
+          <span className={styles.homeOrbitNode + ' ' + styles.homeOrbitNodeFour} />
           <span className={styles.homeAccentLabel}>BUILD · LEARN · CREATE</span>
         </div>
       </section>
