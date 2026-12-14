@@ -25,7 +25,7 @@ export default function HomePage() {
               className={styles.homePortrait}
             />
             <div>
-              <p className={styles.homeGreeting}>Hello, I'm</p>
+              <p className={styles.homeGreeting}>Hello, I&apos;m</p>
               <h1 id="home-title">Pratik Poudel<span>.</span></h1>
             </div>
           </div>
