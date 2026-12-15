@@ -41,6 +41,7 @@ const fallbackContact: ContactContent = {
     { social: 'instagram', link: 'em_ev0l', href: 'https://www.instagram.com/em_ev0l/' },
     { social: 'facebook', link: 'emev0l', href: 'https://www.facebook.com/emev0l' },
     { social: 'youtube', link: '@emevol666', href: 'https://www.youtube.com/@emevol666' },
+    { social: 'whatsapp', link: '@pyatrick666', href: 'https://wa.me/pyatrick666' },
   ],
 };
 
@@ -60,7 +61,11 @@ const ContactPage = () => {
           email: typeof value.email === 'string' ? value.email : fallbackContact.email,
           opportunityTitle: typeof value.opportunityTitle === 'string' ? value.opportunityTitle : fallbackContact.opportunityTitle,
           opportunityDescription: typeof value.opportunityDescription === 'string' ? value.opportunityDescription : fallbackContact.opportunityDescription,
-          socials: Array.isArray(value.socials) ? value.socials : fallbackContact.socials,
+          socials: Array.isArray(value.socials)
+            ? (value.socials.some((item) => item?.social === 'whatsapp')
+                ? value.socials
+                : [...value.socials, { social: 'whatsapp', link: '@pyatrick666', href: 'https://wa.me/pyatrick666' }])
+            : fallbackContact.socials,
           formLabels: value.formLabels && typeof value.formLabels === 'object' ? value.formLabels : fallbackContact.formLabels,
           opportunityOptions: Array.isArray(value.opportunityOptions) ? value.opportunityOptions : fallbackContact.opportunityOptions,
           submitLabel: typeof value.submitLabel === 'string' ? value.submitLabel : fallbackContact.submitLabel,
