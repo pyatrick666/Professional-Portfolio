@@ -20,7 +20,7 @@ const defaultHero: HeroSettings = {
   greeting: 'Hello, I’m',
   name: 'Pratik Poudel',
   roles: ['Computer Systems Engineering', 'Web & Mobile Development', 'Networking & Technology'],
-  description: '{hero.description}',
+  description: 'I’m an Information Technology student focused on Computer Systems Engineering, building practical projects across web, mobile and embedded development. I enjoy turning ideas into useful technology while growing my skills in software development and networking.',
   terminal_text: 'building something useful',
   availability_text: 'Open to hire and teamwork',
 };
@@ -67,9 +67,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <p className={styles.homeDescription}>
-            I’m an Information Technology student focused on Computer Systems Engineering, building practical projects across web, mobile and embedded development. I enjoy turning ideas into useful technology while growing my skills in software development and networking.
-          </p>
+          <p className={styles.homeDescription}>{hero.description}</p>
 
           <p className={styles.homeTerminalLine} aria-label="Currently building and learning">
             <span aria-hidden="true">&gt;</span>{hero.terminal_text}<span className={styles.homeTerminalCursor} aria-hidden="true" />
