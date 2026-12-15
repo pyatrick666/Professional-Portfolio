@@ -36,7 +36,7 @@ function MatrixRain() {
       context.fillRect(0, 0, width, height);
     };
 
-    const draw = (time: number) => {
+    const draw = (time: number, animate = true) => {
       if (time - lastDraw < 42) {
         frame = window.requestAnimationFrame(draw);
         return;
@@ -63,7 +63,7 @@ function MatrixRain() {
     if (!reducedMotion.matches) frame = window.requestAnimationFrame(draw);
     const onMotionChange = () => {
       window.cancelAnimationFrame(frame);
-      if (!reducedMotion.matches) frame = window.requestAnimationFrame(draw);
+      if (reducedMotion.matches) draw(0, false);\n      else frame = window.requestAnimationFrame((time) => draw(time, true));
     };
     reducedMotion.addEventListener?.('change', onMotionChange);
     window.addEventListener('resize', resize);
