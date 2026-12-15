@@ -38,6 +38,11 @@ const contactItems: ContactSocial[] = [
     link: '@emevol666',
     href: 'https://www.youtube.com/@emevol666',
   },
+  {
+    social: 'whatsapp',
+    link: '@pyatrick666',
+    href: 'https://wa.me/pyatrick666',
+  },
 ];
 
 const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
