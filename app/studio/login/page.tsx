@@ -43,6 +43,11 @@ export default function StudioLoginPage() {
             <span className={styles.loginMonogram}>PP</span>
             <span className={styles.loginBrandName}>PRATIK POUDEL<br />DIGITAL WORKSPACE</span>
           </div>
+          <div className={styles.loginBrandMessage}>
+            <span className={styles.loginBrandOverline}>INDEPENDENT WORKSPACE</span>
+            <h2>Made with<br />intention<span>.</span></h2>
+            <p>A private place to manage the details behind the work.</p>
+          </div>
           <div className={styles.loginBrandBottom}>
             <span>PRIVATE AREA</span>
             <span>01 / AUTHENTICATION</span>
