@@ -463,3 +463,8 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
   .homeNetworkPulse{opacity:.75;transform:none}
   .homePrimary::after,.homeSecondary::after,.homeResume::after{display:none}
 }
+
+
+/* Static homepage role label */
+.homeRole{margin:10px 0 0;color:var(--accent-color);font:11px var(--font-mono);letter-spacing:.045em;line-height:1.6}
+@media(max-width:620px){.homeRole{font-size:10px;margin-top:9px}}
