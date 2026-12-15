@@ -172,3 +172,9 @@
 @media(prefers-reduced-motion:reduce){
   .matrixCanvas{opacity:.18}
 }
+
+
+/* Keep Matrix rain above the page background and below the sign-in panel */
+.loginPage{position:relative;isolation:isolate}
+.loginPage .matrixCanvas{z-index:0}
+.loginPage .loginCard{position:relative;z-index:1}
