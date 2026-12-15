@@ -1,9 +1,8 @@
 'use client';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { VscLock, VscArrowLeft } from 'react-icons/vsc';
+import { VscLock } from 'react-icons/vsc';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/StudioPage.module.css';
 
@@ -111,18 +110,14 @@ export default function StudioLoginPage() {
     <main className={styles.loginPage}>
       <MatrixRain />
       <section className={styles.loginCard}>
-        <Link href="/" className={styles.back}><VscArrowLeft /> Public portfolio</Link>
         <div className={styles.lockIcon}><VscLock /></div>
-        <p className={styles.eyebrow}>PRIVATE WORKSPACE</p>
         <h1>Studio sign in</h1>
-        <p className={styles.subtle}>Sign in with the administrator account explicitly allowlisted for this portfolio.</p>
         <form onSubmit={submit} className={styles.form}>
           <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" required /></label>
           <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required /></label>
           {error && <p className={styles.error} role="alert">{error}</p>}
           <button disabled={busy}>{busy ? 'Checking access…' : 'Sign in securely'}</button>
         </form>
-        <p className={styles.footnote}>Administrator access is granted separately in Supabase. Creating an account alone does not grant Studio access.</p>
       </section>
     </main>
   );
