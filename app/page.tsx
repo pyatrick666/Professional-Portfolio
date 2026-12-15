@@ -62,7 +62,7 @@ export default function HomePage() {
               <p className={styles.homeGreeting}>{hero.greeting}</p>
               <h1 id="home-title">{hero.name}<span>.</span></h1>
               <p className={styles.homeRole} aria-live="polite" aria-atomic="true">
-                <span key={hero.roles[0] || defaultHero.roles[0]} className={styles.homeRoleActive}>
+                <span>
                   {hero.roles[0] || defaultHero.roles[0]}
                 </span>
               </p>
