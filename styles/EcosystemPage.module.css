@@ -468,3 +468,42 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 /* Static homepage role label */
 .homeRole{margin:10px 0 0;color:var(--accent-color);font:11px var(--font-mono);letter-spacing:.045em;line-height:1.6}
 @media(max-width:620px){.homeRole{font-size:10px;margin-top:9px}}
+
+
+/* Make the homepage network graphic clearly visible above its decorative layers */
+.homeAccent{position:relative;isolation:isolate;overflow:visible}
+.homeAccentRing{z-index:0}
+.homeNetwork{
+  z-index:1;
+  inset:-9%;
+  width:118%;
+  height:118%;
+  opacity:1;
+}
+.homeNetworkPath{
+  stroke:rgba(105,182,255,.72);
+  stroke-width:1.35;
+  stroke-dasharray:4 6;
+}
+.homeNetworkPath:nth-child(2){opacity:.9}
+.homeNetworkPath:nth-child(3){opacity:.78}
+.homeAccentCore{position:relative;z-index:2}
+.homeOrbitNode{z-index:3}
+@media(max-width:620px){
+  .homeAccent{
+    display:grid;
+    position:absolute;
+    top:0;
+    right:-54px;
+    width:170px;
+    flex:none;
+    margin:0;
+    opacity:.38;
+    pointer-events:none;
+  }
+  .homeNetwork{inset:-10%;width:120%;height:120%;opacity:1}
+  .homeAccentLabel{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .homeNetworkPath{stroke-dasharray:none}
+}
