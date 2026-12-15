@@ -114,7 +114,7 @@ export default function StudioPage() {
       ...heroSettings,
       greeting: heroSettings.greeting.trim(),
       name: heroSettings.name.trim(),
-      roles: heroSettings.roles.map(role => role.trim()).filter(Boolean).slice(0, 6),
+      roles: heroSettings.roles.map(role => role.trim()).filter(Boolean).slice(0, 3),
       description: heroSettings.description.trim(),
       terminal_text: heroSettings.terminal_text.trim(),
       availability_text: heroSettings.availability_text.trim(),
@@ -189,7 +189,7 @@ export default function StudioPage() {
         <form onSubmit={saveHomepageSettings} className={styles.form}>
           <label>Greeting<input value={heroSettings.greeting} onChange={e=>setHeroSettings(v=>({...v,greeting:e.target.value}))} maxLength={60}/></label>
           <label>Display name<input value={heroSettings.name} onChange={e=>setHeroSettings(v=>({...v,name:e.target.value}))} required maxLength={80}/></label>
-          <label>Rotating roles <span className={styles.hint}>One role per line, up to six.</span><textarea value={heroSettings.roles.join('\n')} onChange={e=>setHeroSettings(v=>({...v,roles:e.target.value.split('\n')}))} required maxLength={500}/></label>
+          <label>Rotating roles <span className={styles.hint}>One role per line, up to three.</span><textarea value={heroSettings.roles.join('\n')} onChange={e=>setHeroSettings(v=>({...v,roles:e.target.value.split('\n')}))} required maxLength={500}/></label>
           <label>Introduction<textarea value={heroSettings.description} onChange={e=>setHeroSettings(v=>({...v,description:e.target.value}))} required maxLength={700}/></label>
           <label>Terminal text<input value={heroSettings.terminal_text} onChange={e=>setHeroSettings(v=>({...v,terminal_text:e.target.value}))} maxLength={100}/></label>
           <label>Availability message<input value={heroSettings.availability_text} onChange={e=>setHeroSettings(v=>({...v,availability_text:e.target.value}))} maxLength={100}/></label>
