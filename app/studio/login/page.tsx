@@ -40,7 +40,6 @@ export default function StudioLoginPage() {
       <div className={styles.loginLayout}>
         <aside className={styles.loginBrand} aria-label="Pratik Poudel private workspace">
           <div className={styles.loginBrandTop}>
-            <span className={styles.loginMonogram}>PP</span>
             <span className={styles.loginBrandName}>PRATIK POUDEL<br />DIGITAL WORKSPACE</span>
           </div>
           <div className={styles.loginBrandMessage}>
