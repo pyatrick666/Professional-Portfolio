@@ -27,6 +27,18 @@ const defaultHero: HeroSettings = {
 
 export default function HomePage() {
   const [hero, setHero] = useState<HeroSettings>(defaultHero);
+  const [activeRole, setActiveRole] = useState(0);
+
+  useEffect(() => {
+    if (hero.roles.length < 2) {
+      setActiveRole(0);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveRole(current => (current + 1) % hero.roles.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [hero.roles]);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -61,8 +73,10 @@ export default function HomePage() {
             <div>
               <p className={styles.homeGreeting}>{hero.greeting}</p>
               <h1 id="home-title">{hero.name}<span>.</span></h1>
-              <p className={styles.homeRole} aria-label={hero.roles.join(', ')}>
-                {hero.roles.map((role, index) => <span aria-hidden="true" key={`${role}-${index}`}>{role}</span>)}
+              <p className={styles.homeRole} aria-live="polite" aria-atomic="true">
+                <span key={hero.roles[activeRole] || hero.roles[0]} className={styles.homeRoleActive}>
+                  {hero.roles[activeRole] || hero.roles[0]}
+                </span>
               </p>
             </div>
           </div>
