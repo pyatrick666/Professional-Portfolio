@@ -572,7 +572,9 @@
   outline:none;
   background:#f8f7f2;
   color:var(--ink);
-  font:13px/1.4 inherit;
+  font-family:inherit;
+  font-size:13px;
+  line-height:1.4;
   box-shadow:none;
   transition:border-color .15s ease,background .15s ease;
 }
