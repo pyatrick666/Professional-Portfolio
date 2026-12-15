@@ -7,6 +7,15 @@ import { VscArrowRight, VscSignOut, VscRefresh, VscShield } from 'react-icons/vs
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/StudioPage.module.css';
 
+type HeroSettings = { greeting: string; name: string; roles: string[]; description: string; terminal_text: string; availability_text: string };
+const defaultHeroSettings: HeroSettings = {
+  greeting: 'Hello, I’m',
+  name: 'Pratik Poudel',
+  roles: ['Computer Systems Engineering', 'Web & Mobile Development', 'Networking & Technology'],
+  description: 'I’m an Information Technology student focused on Computer Systems Engineering, building practical projects across web, mobile and embedded development. I enjoy turning ideas into useful technology while growing my skills in software development and networking.',
+  terminal_text: 'building something useful',
+  availability_text: 'Open to hire and teamwork',
+};
 type ProjectRow = { id: string; title: string; slug: string; status: string; summary: string; description: string; repository_url: string | null; demo_url: string | null; featured: boolean };
 type MessageStatus = 'new' | 'reviewing' | 'replied' | 'archived';
 type MessageRow = { id: string; name: string; email: string; phone: string | null; organization: string | null; opportunity: string | null; message: string; status: MessageStatus; created_at: string };
@@ -18,6 +27,7 @@ export default function StudioPage() {
   const [email, setEmail] = useState('');
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [messages, setMessages] = useState<MessageRow[]>([]);
+  const [heroSettings, setHeroSettings] = useState<HeroSettings>(defaultHeroSettings);
   const [notice, setNotice] = useState('');
   const [projectTitle, setProjectTitle] = useState('');
   const [projectSlug, setProjectSlug] = useState('');
@@ -45,13 +55,18 @@ export default function StudioPage() {
     const { data: membership, error: membershipError } = await supabase.from('admin_members').select('user_id').eq('user_id', user.id).maybeSingle();
     if (membershipError || !membership) { setAuthorized(false); setLoading(false); return; }
     setAuthorized(true);
-    const [projectResult, messageResult] = await Promise.all([
+    const [projectResult, messageResult, heroResult] = await Promise.all([
       supabase.from('projects').select('id,title,slug,status,summary,description,repository_url,demo_url,featured').order('created_at', { ascending: false }).limit(12),
       supabase.from('contact_messages').select('id,name,email,phone,organization,opportunity,message,status,created_at').order('created_at', { ascending: false }).limit(100),
+      supabase.from('site_settings').select('value').eq('key', 'homepage_hero').maybeSingle(),
     ]);
-    if (projectResult.error || messageResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
+    if (projectResult.error || messageResult.error || heroResult.error) setNotice('Some workspace data could not be loaded. Check the database policies and try again.');
     setProjects(projectResult.data ?? []);
     setMessages(messageResult.data ?? []);
+    if (heroResult.data?.value) {
+      const value = heroResult.data.value as Partial<HeroSettings>;
+      setHeroSettings({ ...defaultHeroSettings, ...value, roles: Array.isArray(value.roles) ? value.roles : defaultHeroSettings.roles });
+    }
     setLoading(false);
   }, [router]);
 
@@ -89,6 +104,33 @@ export default function StudioPage() {
     setBusy(false);
     if (error) { setNotice(error.message); return; }
     setEditingProjectId(''); setNotice('Project details saved.'); await loadData();
+  };
+
+  const saveHomepageSettings = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const cleaned = {
+      ...heroSettings,
+      greeting: heroSettings.greeting.trim(),
+      name: heroSettings.name.trim(),
+      roles: heroSettings.roles.map(role => role.trim()).filter(Boolean).slice(0, 6),
+      description: heroSettings.description.trim(),
+      terminal_text: heroSettings.terminal_text.trim(),
+      availability_text: heroSettings.availability_text.trim(),
+    };
+    if (!cleaned.name || !cleaned.description || !cleaned.roles.length) {
+      setNotice('Name, introduction and at least one role are required.');
+      return;
+    }
+    setBusy(true); setNotice('');
+    const { error } = await supabase.from('site_settings').upsert({
+      key: 'homepage_hero', value: cleaned, is_public: true, updated_at: new Date().toISOString(),
+    }, { onConflict: 'key' });
+    setBusy(false);
+    if (error) { setNotice(error.message); return; }
+    setHeroSettings(cleaned);
+    setNotice('Homepage content saved. Refresh your public homepage to see the changes.');
   };
 
   const updateProject = async (id: string, patch: Partial<Pick<ProjectRow, 'status' | 'featured'>>) => {
@@ -138,9 +180,22 @@ export default function StudioPage() {
     <main className={styles.studioPage}>
       <header className={styles.studioHeader}><div><h1>Admin portal</h1><p className={styles.subtle}>{email}</p></div><div className={styles.headerActions}><Link href="/" className={styles.siteLink}>View site <VscArrowRight /></Link><button className={styles.refresh} onClick={()=>{setLoading(true);void loadData();}}><VscRefresh /> Refresh</button><button className={styles.logout} onClick={signOut}><VscSignOut /> Sign out</button></div></header>
       <nav className={styles.studioNav} aria-label="Admin sections">
-<a href="#projects">Projects</a><a href="#inbox">Messages</a>
+<a href="#homepage">Homepage</a><a href="#projects">Projects</a><a href="#inbox">Messages</a>
       </nav>
       {notice && <p className={styles.notice} role="status">{notice}</p>}
+      <section className={styles.panel} id="homepage">
+        <div className={styles.panelHead}><h2>Homepage hero content</h2><span>PUBLIC CONTENT</span></div>
+        <p className={styles.hint}>Edit the text shown in the red-circled area of your homepage. Your profile image, PP animation and three navigation buttons remain unchanged.</p>
+        <form onSubmit={saveHomepageSettings} className={styles.form}>
+          <label>Greeting<input value={heroSettings.greeting} onChange={e=>setHeroSettings(v=>({...v,greeting:e.target.value}))} maxLength={60}/></label>
+          <label>Display name<input value={heroSettings.name} onChange={e=>setHeroSettings(v=>({...v,name:e.target.value}))} required maxLength={80}/></label>
+          <label>Rotating roles <span className={styles.hint}>One role per line, up to six.</span><textarea value={heroSettings.roles.join('\n')} onChange={e=>setHeroSettings(v=>({...v,roles:e.target.value.split('\n')}))} required maxLength={500}/></label>
+          <label>Introduction<textarea value={heroSettings.description} onChange={e=>setHeroSettings(v=>({...v,description:e.target.value}))} required maxLength={700}/></label>
+          <label>Terminal text<input value={heroSettings.terminal_text} onChange={e=>setHeroSettings(v=>({...v,terminal_text:e.target.value}))} maxLength={100}/></label>
+          <label>Availability message<input value={heroSettings.availability_text} onChange={e=>setHeroSettings(v=>({...v,availability_text:e.target.value}))} maxLength={100}/></label>
+          <button disabled={busy}>{busy ? 'Saving homepage…' : 'Save homepage content'} <VscArrowRight /></button>
+        </form>
+      </section>
       <section className={styles.adminGrid} id="projects">
         <article className={styles.panel}>
           <div className={styles.panelHead}><h2>New project</h2><span>DRAFT</span></div>
