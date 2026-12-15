@@ -336,3 +336,105 @@
   .loginPage .form input,.loginPage .form button{transition:none}
   .loginPage .form button:hover:not(:disabled){transform:none}
 }
+
+
+/* Final polish for the private login experience */
+.loginPage{
+  min-height:100svh;
+  overflow-x:hidden;
+}
+.loginPage .loginCard{
+  position:relative;
+  overflow:hidden;
+  border-color:rgba(190,207,255,.25);
+  background:
+    linear-gradient(145deg,rgba(38,52,83,.78),rgba(15,23,42,.76)) padding-box,
+    linear-gradient(135deg,rgba(206,220,255,.52),rgba(128,153,245,.12) 42%,rgba(173,144,255,.3)) border-box;
+  border:1px solid transparent;
+  box-shadow:0 36px 100px rgba(0,0,0,.48),0 8px 28px rgba(73,101,190,.12),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.loginPage .loginCard::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:12%;
+  right:12%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(214,225,255,.8),transparent);
+  pointer-events:none;
+}
+.loginPage .loginCard::after{
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  top:-125px;
+  right:-100px;
+  border-radius:50%;
+  background:rgba(133,157,255,.18);
+  filter:blur(34px);
+  pointer-events:none;
+}
+.loginPage .lockIcon{
+  position:relative;
+  z-index:1;
+  border-radius:19px;
+  background:linear-gradient(145deg,rgba(139,164,255,.3),rgba(111,95,208,.14));
+  box-shadow:0 12px 34px rgba(88,116,222,.2),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.loginPage .loginCard h1{position:relative;z-index:1}
+.loginPage .form{position:relative;z-index:1}
+.loginPage .form label{font-size:12px;color:#d0d9ec}
+.loginPage .form input{
+  min-height:54px;
+  border-radius:13px;
+  border-color:rgba(187,202,242,.22);
+  background:rgba(4,9,22,.52);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.18);
+}
+.loginPage .form input:focus{
+  border-color:#a8baff;
+  background:rgba(7,14,31,.82);
+  box-shadow:0 0 0 4px rgba(132,156,255,.14),0 0 26px rgba(104,131,235,.12),inset 0 1px 2px rgba(0,0,0,.12);
+}
+.loginPage .passwordField{position:relative;display:block}
+.loginPage .passwordField input{padding-right:72px}
+.loginPage .passwordToggle{
+  position:absolute;
+  top:50%;
+  right:10px;
+  transform:translateY(-50%);
+  min-width:48px;
+  min-height:34px;
+  padding:6px 9px;
+  border:1px solid rgba(177,198,255,.18);
+  border-radius:8px;
+  background:rgba(116,140,225,.1);
+  color:#c7d4ff;
+  font-size:11px;
+  font-weight:650;
+  cursor:pointer;
+}
+.loginPage .passwordToggle:hover{
+  border-color:rgba(177,198,255,.42);
+  background:rgba(116,140,225,.2);
+}
+.loginPage .passwordToggle:focus-visible{
+  outline:2px solid #c5d2ff;
+  outline-offset:2px;
+}
+.loginPage .form button:not(.passwordToggle){
+  min-height:54px;
+  border-radius:13px;
+  letter-spacing:.025em;
+  box-shadow:0 14px 32px rgba(91,116,226,.32),inset 0 1px 0 rgba(255,255,255,.36);
+}
+.loginPage .form button:not(.passwordToggle):active:not(:disabled){transform:translateY(0) scale(.99)}
+.loginPage .error{position:relative;z-index:1}
+@media(max-width:520px){
+  .loginPage .loginCard{width:100%;padding:30px 23px}
+  .loginPage .form input{min-height:52px}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .loginPage .loginCard{background:rgba(20,29,50,.97)}
+}
