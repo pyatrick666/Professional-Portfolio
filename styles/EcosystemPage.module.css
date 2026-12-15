@@ -511,3 +511,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 /* Remove animated network decoration while retaining the static PP mark */
 .homeNetwork,.homeOrbitNode{display:none!important}
 .homeAccent{animation:none!important;transform:none!important}
+
+
+/* The decorative PP badge and its orbit rings are intentionally removed from the homepage. */
+.homeAccent{display:none!important}
