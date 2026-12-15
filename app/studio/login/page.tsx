@@ -11,6 +11,7 @@ export default function StudioLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -42,8 +43,15 @@ export default function StudioLoginPage() {
         <div className={styles.lockIcon}><VscLock /></div>
         <h1>Studio sign in</h1>
         <form onSubmit={submit} className={styles.form}>
-          <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" required /></label>
-          <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required /></label>
+          <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} required /></label>
+          <label>Password
+            <span className={styles.passwordField}>
+              <input type={showPassword ? 'text' : 'password'} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required />
+              <button className={styles.passwordToggle} type="button" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </span>
+          </label>
           {error && <p className={styles.error} role="alert">{error}</p>}
           <button disabled={busy}>{busy ? 'Checking access…' : 'Sign in securely'}</button>
         </form>
