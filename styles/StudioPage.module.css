@@ -199,3 +199,140 @@
   text-shadow:none;
 }
 
+
+
+/* Midnight premium + clean glassmorphism: Studio login only */
+.loginPage{
+  --login-ink:#edf3ff;
+  --login-muted:#a5b2ca;
+  --login-line:rgba(177,198,255,.18);
+  --login-blue:#8da9ff;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:100vh;
+  padding:clamp(22px,5vw,56px);
+  color:var(--login-ink);
+  background:
+    radial-gradient(ellipse at 18% 18%,rgba(69,105,210,.22),transparent 38%),
+    radial-gradient(ellipse at 86% 78%,rgba(89,67,170,.19),transparent 36%),
+    linear-gradient(135deg,#080d1b 0%,#10182c 48%,#090e1c 100%);
+}
+.loginPage::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.24;
+  background-image:linear-gradient(rgba(190,207,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(190,207,255,.055) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at center,black,transparent 78%);
+}
+.loginPage::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:min(62vw,620px);
+  aspect-ratio:1;
+  border-radius:50%;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  background:rgba(92,125,225,.11);
+  filter:blur(90px);
+  pointer-events:none;
+}
+.loginPage .loginCard{
+  width:min(100%,440px);
+  padding:clamp(30px,5vw,46px);
+  border:1px solid rgba(202,216,255,.2);
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(31,43,69,.76),rgba(15,23,41,.68));
+  box-shadow:0 30px 90px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.09);
+  backdrop-filter:blur(24px) saturate(145%);
+  -webkit-backdrop-filter:blur(24px) saturate(145%);
+}
+.loginPage .lockIcon{
+  width:58px;
+  height:58px;
+  margin-bottom:28px;
+  border:1px solid rgba(167,190,255,.3);
+  border-radius:18px;
+  color:#c2d1ff;
+  background:linear-gradient(145deg,rgba(117,148,255,.24),rgba(105,91,205,.13));
+  box-shadow:0 10px 30px rgba(73,103,205,.18),inset 0 1px 0 rgba(255,255,255,.12);
+  font-size:25px;
+}
+.loginPage .loginCard h1{
+  margin:0;
+  color:#f2f5ff;
+  font-family:inherit;
+  font-size:clamp(30px,4vw,38px);
+  font-weight:700;
+  letter-spacing:-.045em;
+  text-shadow:none;
+}
+.loginPage .form{gap:18px;margin-top:30px}
+.loginPage .form label{
+  gap:9px;
+  color:#c0cbe0;
+  font-size:12px;
+  font-weight:550;
+  letter-spacing:.015em;
+}
+.loginPage .form input{
+  min-height:50px;
+  padding:14px 15px;
+  border:1px solid rgba(181,198,238,.2);
+  border-radius:12px;
+  outline:none;
+  background:rgba(5,10,23,.48);
+  color:#f2f5ff;
+  font-size:14px;
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.loginPage .form input::placeholder{color:#75829d}
+.loginPage .form input:hover{border-color:rgba(181,198,238,.34)}
+.loginPage .form input:focus{
+  border-color:#9bb2ff;
+  background:rgba(8,15,33,.72);
+  box-shadow:0 0 0 4px rgba(123,151,255,.13),0 0 24px rgba(104,131,235,.1);
+}
+.loginPage .form button{
+  min-height:51px;
+  margin-top:5px;
+  border:1px solid rgba(205,218,255,.22);
+  border-radius:12px;
+  background:linear-gradient(110deg,#829dff 0%,#647fe5 52%,#7967d8 100%);
+  color:#080f24;
+  font-size:13px;
+  font-weight:750;
+  letter-spacing:.01em;
+  box-shadow:0 12px 28px rgba(83,108,220,.28),inset 0 1px 0 rgba(255,255,255,.3);
+  transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;
+}
+.loginPage .form button:hover:not(:disabled){
+  transform:translateY(-1px);
+  filter:brightness(1.08);
+  box-shadow:0 16px 34px rgba(83,108,220,.36),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.loginPage .form button:focus-visible{outline:2px solid #c5d2ff;outline-offset:3px}
+.loginPage .form button:disabled{opacity:.65;cursor:wait;transform:none}
+.loginPage .error{
+  margin:0;
+  padding:11px 13px;
+  border:1px solid rgba(255,139,157,.25);
+  border-radius:10px;
+  background:rgba(115,31,52,.2);
+  color:#ffb4c0;
+  line-height:1.5;
+}
+@media(max-width:520px){
+  .loginPage{min-height:100svh;padding:20px}
+  .loginPage .loginCard{border-radius:20px;padding:30px 24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .loginPage .form input,.loginPage .form button{transition:none}
+  .loginPage .form button:hover:not(:disabled){transform:none}
+}
