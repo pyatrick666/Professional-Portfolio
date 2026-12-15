@@ -178,3 +178,6 @@
 .loginPage{position:relative;isolation:isolate}
 .loginPage .matrixCanvas{z-index:0}
 .loginPage .loginCard{position:relative;z-index:1}
+
+/* Matrix falling-code effect removed from the Studio login screen */
+.loginPage .matrixCanvas{display:none!important}
