@@ -37,8 +37,8 @@ function MatrixRain() {
     };
 
     const draw = (time: number, animate = true) => {
-      if (time - lastDraw < 42) {
-        frame = window.requestAnimationFrame(draw);
+      if (animate && time - lastDraw < 42) {
+        frame = window.requestAnimationFrame((nextTime) => draw(nextTime, true));
         return;
       }
       lastDraw = time;
@@ -56,14 +56,16 @@ function MatrixRain() {
         if (y > height && Math.random() > 0.975) drops[index] = 0;
         else drops[index] += 0.45 + Math.random() * 0.35;
       });
-      frame = window.requestAnimationFrame(draw);
+      if (animate) frame = window.requestAnimationFrame((nextTime) => draw(nextTime, true));
     };
 
     resize();
-    if (!reducedMotion.matches) frame = window.requestAnimationFrame(draw);
+    if (reducedMotion.matches) draw(0, false);
+    else frame = window.requestAnimationFrame((time) => draw(time, true));
     const onMotionChange = () => {
       window.cancelAnimationFrame(frame);
-      if (reducedMotion.matches) draw(0, false);\n      else frame = window.requestAnimationFrame((time) => draw(time, true));
+      if (reducedMotion.matches) draw(0, false);
+      else frame = window.requestAnimationFrame((time) => draw(time, true));
     };
     reducedMotion.addEventListener?.('change', onMotionChange);
     window.addEventListener('resize', resize);
