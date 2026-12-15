@@ -438,3 +438,23 @@
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .loginPage .loginCard{background:rgba(20,29,50,.97)}
 }
+
+.loginPage .form .passwordToggle{
+  min-height:34px;
+  margin:0;
+  padding:6px 9px;
+  border:1px solid rgba(177,198,255,.18);
+  border-radius:8px;
+  background:rgba(116,140,225,.1);
+  color:#c7d4ff;
+  box-shadow:none;
+  font-size:11px;
+  font-weight:650;
+  letter-spacing:0;
+}
+.loginPage .form .passwordToggle:hover:not(:disabled){
+  transform:translateY(-50%);
+  border-color:rgba(177,198,255,.42);
+  background:rgba(116,140,225,.2);
+  box-shadow:none;
+}
