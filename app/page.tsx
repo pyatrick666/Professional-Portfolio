@@ -92,12 +92,6 @@ export default function HomePage() {
             </a>
           </nav>
         </div>
-
-        <div className={styles.homeAccent} aria-hidden="true">
-          <div className={styles.homeAccentRing} />
-          <div className={styles.homeAccentCore}>PP</div>
-          <span className={styles.homeAccentLabel}>BUILD · LEARN · CREATE</span>
-        </div>
       </section>
     </main>
   );
