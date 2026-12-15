@@ -7,78 +7,6 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/StudioPage.module.css';
 
 
-function MatrixRain() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext('2d');
-    if (!canvas || !context) return;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
-    let lastDraw = 0;
-    let width = 0;
-    let height = 0;
-    let drops: number[] = [];
-    const fontSize = 14;
-    const characters = 'アカサタナハマヤラワ012345789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-
-    const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.floor(width * ratio);
-      canvas.height = Math.floor(height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      drops = Array.from({ length: Math.ceil(width / fontSize) }, () => Math.random() * (height / fontSize));
-      context.fillStyle = '#020906';
-      context.fillRect(0, 0, width, height);
-    };
-
-    const draw = (time: number, animate = true) => {
-      if (animate && time - lastDraw < 42) {
-        frame = window.requestAnimationFrame((nextTime) => draw(nextTime, true));
-        return;
-      }
-      lastDraw = time;
-      context.fillStyle = 'rgba(2, 9, 6, 0.12)';
-      context.fillRect(0, 0, width, height);
-      context.font = `${fontSize}px ui-monospace, monospace`;
-      drops.forEach((drop, index) => {
-        const character = characters[Math.floor(Math.random() * characters.length)];
-        const x = index * fontSize;
-        const y = drop * fontSize;
-        context.fillStyle = Math.random() > 0.975 ? '#d5ffe0' : '#24c95b';
-        context.globalAlpha = Math.random() * 0.45 + 0.2;
-        context.fillText(character, x, y);
-        context.globalAlpha = 1;
-        if (y > height && Math.random() > 0.975) drops[index] = 0;
-        else drops[index] += 0.45 + Math.random() * 0.35;
-      });
-      if (animate) frame = window.requestAnimationFrame((nextTime) => draw(nextTime, true));
-    };
-
-    resize();
-    if (reducedMotion.matches) draw(0, false);
-    else frame = window.requestAnimationFrame((time) => draw(time, true));
-    const onMotionChange = () => {
-      window.cancelAnimationFrame(frame);
-      if (reducedMotion.matches) draw(0, false);
-      else frame = window.requestAnimationFrame((time) => draw(time, true));
-    };
-    reducedMotion.addEventListener?.('change', onMotionChange);
-    window.addEventListener('resize', resize);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener('resize', resize);
-      reducedMotion.removeEventListener?.('change', onMotionChange);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className={styles.matrixCanvas} aria-hidden="true" />;
-}
-
 export default function StudioLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -110,7 +38,6 @@ export default function StudioLoginPage() {
 
   return (
     <main className={styles.loginPage}>
-      <MatrixRain />
       <section className={styles.loginCard}>
         <div className={styles.lockIcon}><VscLock /></div>
         <h1>Studio sign in</h1>
