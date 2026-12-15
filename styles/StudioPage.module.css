@@ -116,3 +116,59 @@
 @media(prefers-reduced-motion:reduce){
   .studioPage button,.loginPage button,.studioPage a,.loginPage a{transition:none}
 }
+
+
+/* Animated Matrix code rain on the Studio sign-in screen */
+.loginPage{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#020906;
+}
+.matrixCanvas{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  opacity:.48;
+}
+.loginPage .loginCard{
+  position:relative;
+  z-index:1;
+  border-color:rgba(65,255,132,.3);
+  background:rgba(2,13,8,.88);
+  box-shadow:0 0 45px rgba(20,255,100,.075),0 24px 80px rgba(0,0,0,.55);
+  backdrop-filter:blur(9px);
+}
+.loginPage .back,.loginPage .footnote{color:#86a993}
+.loginPage .eyebrow{color:#55f58a;text-shadow:0 0 12px rgba(65,255,132,.35)}
+.loginPage .lockIcon{
+  color:#63ff9b;
+  border:1px solid rgba(65,255,132,.3);
+  background:rgba(34,180,83,.12);
+  box-shadow:0 0 22px rgba(65,255,132,.12);
+}
+.loginPage .loginCard h1{font-family:var(--font-mono);letter-spacing:-.06em}
+.loginPage .subtle{color:#c1dfca}
+.loginPage .form label{color:#9bbda5}
+.loginPage .form input{
+  border-color:rgba(65,255,132,.18);
+  background:rgba(0,8,4,.86);
+  color:#e2ffea;
+}
+.loginPage .form input:focus{
+  border-color:#55f58a;
+  box-shadow:0 0 0 3px rgba(65,255,132,.1),0 0 18px rgba(65,255,132,.12);
+}
+.loginPage .form button{
+  background:linear-gradient(110deg,#59f58d,#14b85a);
+  color:#031008;
+  box-shadow:0 0 22px rgba(65,255,132,.18);
+}
+.loginPage .form button:hover{filter:brightness(1.08)}
+@media(prefers-reduced-motion:reduce){
+  .matrixCanvas{opacity:.18}
+}
