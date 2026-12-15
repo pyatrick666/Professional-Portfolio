@@ -507,3 +507,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 @media(prefers-reduced-motion:reduce){
   .homeNetworkPath{stroke-dasharray:none}
 }
+
+/* Remove animated network decoration while retaining the static PP mark */
+.homeNetwork,.homeOrbitNode{display:none!important}
+.homeAccent{animation:none!important;transform:none!important}
