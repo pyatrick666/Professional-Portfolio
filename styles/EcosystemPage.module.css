@@ -519,3 +519,18 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
   .homeNetworkPulse{opacity:.75;transform:none}
   .homePrimary::after,.homeSecondary::after,.homeResume::after{display:none}
 }
+
+
+/* The role is advanced by React so admin-edited roles rotate reliably. */
+.homeRole .homeRoleActive{
+  opacity:1;
+  transform:translateY(0);
+  animation:homeRoleFadeIn .28s ease both;
+}
+@keyframes homeRoleFadeIn{
+  from{opacity:0;transform:translateY(4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .homeRole .homeRoleActive{animation:none;opacity:1;transform:none}
+}
