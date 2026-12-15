@@ -2,10 +2,49 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { VscArrowRight, VscFilePdf } from 'react-icons/vsc';
 import styles from '@/styles/EcosystemPage.module.css';
 
+type HeroSettings = {
+  greeting: string;
+  name: string;
+  roles: string[];
+  description: string;
+  terminal_text: string;
+  availability_text: string;
+};
+
+const defaultHero: HeroSettings = {
+  greeting: 'Hello, I’m',
+  name: 'Pratik Poudel',
+  roles: ['Computer Systems Engineering', 'Web & Mobile Development', 'Networking & Technology'],
+  description: '{hero.description}',
+  terminal_text: 'building something useful',
+  availability_text: 'Open to hire and teamwork',
+};
+
 export default function HomePage() {
+  const [hero, setHero] = useState<HeroSettings>(defaultHero);
+
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    let active = true;
+    void supabase.from('site_settings').select('value').eq('key', 'homepage_hero').eq('is_public', true).maybeSingle()
+      .then(({ data }) => {
+        if (!active || !data?.value) return;
+        const value = data.value as Partial<HeroSettings>;
+        setHero({
+          ...defaultHero,
+          ...value,
+          roles: Array.isArray(value.roles) && value.roles.length ? value.roles : defaultHero.roles,
+        });
+      });
+    return () => { active = false; };
+  }, []);
+
   return (
     <main className={styles.homePage}>
       <section className={styles.homeHero} id="top" aria-labelledby="home-title">
@@ -13,19 +52,17 @@ export default function HomePage() {
           <div className={styles.homeIdentity}>
             <Image
               src="/profile.jpg"
-              alt="Pratik Poudel"
+              alt={hero.name}
               width={112}
               height={112}
               priority
               className={styles.homePortrait}
             />
             <div>
-              <p className={styles.homeGreeting}>Hello, I&apos;m</p>
-              <h1 id="home-title">Pratik Poudel<span>.</span></h1>
-              <p className={styles.homeRole} aria-label="Computer Systems Engineering student exploring web and mobile development, networking and technology">
-                <span aria-hidden="true">Computer Systems Engineering</span>
-                <span aria-hidden="true">Web &amp; Mobile Development</span>
-                <span aria-hidden="true">Networking &amp; Technology</span>
+              <p className={styles.homeGreeting}>{hero.greeting}</p>
+              <h1 id="home-title">{hero.name}<span>.</span></h1>
+              <p className={styles.homeRole} aria-label={hero.roles.join(', ')}>
+                {hero.roles.map((role, index) => <span aria-hidden="true" key={`${role}-${index}`}>{role}</span>)}
               </p>
             </div>
           </div>
@@ -35,12 +72,12 @@ export default function HomePage() {
           </p>
 
           <p className={styles.homeTerminalLine} aria-label="Currently building and learning">
-            <span aria-hidden="true">&gt;</span> building something useful<span className={styles.homeTerminalCursor} aria-hidden="true" />
+            <span aria-hidden="true">&gt;</span>{hero.terminal_text}<span className={styles.homeTerminalCursor} aria-hidden="true" />
           </p>
 
           <div className={styles.availabilityBanner} role="status">
             <span aria-hidden="true" />
-            Open to hire and teamwork
+            {hero.availability_text}
           </div>
 
           <nav className={styles.homeActions} aria-label="Main links">
