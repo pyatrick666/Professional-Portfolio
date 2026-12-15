@@ -1,11 +1,9 @@
 'use client';
 
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { VscLock } from 'react-icons/vsc';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/StudioPage.module.css';
-
 
 export default function StudioLoginPage() {
   const router = useRouter();
@@ -39,23 +37,40 @@ export default function StudioLoginPage() {
 
   return (
     <main className={styles.loginPage}>
-      <section className={styles.loginCard}>
-        <div className={styles.lockIcon}><VscLock /></div>
-        <h1>Studio sign in</h1>
-        <form onSubmit={submit} className={styles.form}>
-          <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} required /></label>
-          <label>Password
-            <span className={styles.passwordField}>
-              <input type={showPassword ? 'text' : 'password'} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required />
-              <button className={styles.passwordToggle} type="button" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-            </span>
-          </label>
-          {error && <p className={styles.error} role="alert">{error}</p>}
-          <button disabled={busy}>{busy ? 'Checking access…' : 'Sign in securely'}</button>
-        </form>
-      </section>
+      <div className={styles.loginLayout}>
+        <aside className={styles.loginBrand} aria-label="Pratik Poudel private workspace">
+          <div className={styles.loginBrandTop}>
+            <span className={styles.loginMonogram}>PP</span>
+            <span className={styles.loginBrandName}>PRATIK PO UDEL<br />DIGITAL WORKSPACE</span>
+          </div>
+          <div className={styles.loginBrandBottom}>
+            <span>PRIVATE AREA</span>
+            <span>01 / AUTHENTICATION</span>
+          </div>
+        </aside>
+
+        <section className={styles.loginCard}>
+          <p className={styles.loginKicker}>STUDIO ACCESS <span>— 01</span></p>
+          <h1>Sign in</h1>
+          <p className={styles.loginIntro}>Use your administrator account to continue.</p>
+          <form onSubmit={submit} className={styles.form}>
+            <label>Email address
+              <input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+            </label>
+            <label>Password
+              <span className={styles.passwordField}>
+                <input type={showPassword ? 'text' : 'password'} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required />
+                <button className={styles.passwordToggle} type="button" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </span>
+            </label>
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            <button disabled={busy}>{busy ? 'Checking access…' : 'Continue'}</button>
+          </form>
+          <p className={styles.loginFoot}>AUTHORIZED ACCESS ONLY <span>© PP</span></p>
+        </section>
+      </div>
     </main>
   );
 }
