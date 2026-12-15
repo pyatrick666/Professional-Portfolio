@@ -181,3 +181,21 @@
 
 /* Matrix falling-code effect removed from the Studio login screen */
 .loginPage .matrixCanvas{display:none!important}
+
+/* Restore the Studio login screen to the site's normal page background */
+.loginPage{
+  background:var(--main-bg);
+  color:var(--text-color);
+}
+.loginPage::before{display:none}
+.loginPage .loginCard{
+  background:var(--main-bg);
+  border-color:var(--border-color);
+  box-shadow:0 18px 55px rgba(0,0,0,.12);
+  backdrop-filter:none;
+}
+.loginPage .loginCard h1{
+  color:var(--text-color);
+  text-shadow:none;
+}
+
