@@ -114,7 +114,7 @@ export default function StudioPage() {
       ...heroSettings,
       greeting: heroSettings.greeting.trim(),
       name: heroSettings.name.trim(),
-      roles: heroSettings.roles.map(role => role.trim()).filter(Boolean).slice(0, 3),
+      roles: heroSettings.roles.map(role => role.trim()).filter(Boolean).slice(0, 1),
       description: heroSettings.description.trim(),
       terminal_text: heroSettings.terminal_text.trim(),
       availability_text: heroSettings.availability_text.trim(),
@@ -184,12 +184,12 @@ export default function StudioPage() {
       </nav>
       {notice && <p className={styles.notice} role="status">{notice}</p>}
       <section className={styles.panel} id="homepage">
-        <div className={styles.panelHead}><h2>Homepage hero content</h2><span>PUBLIC CONTENT</span></div>
-        <p className={styles.hint}>Edit the text shown in the red-circled area of your homepage. Your profile image, PP animation and three navigation buttons remain unchanged.</p>
+        <div className={styles.panelHead}><h2>Homepage content</h2><span>LIVE WEBSITE TEXT</span></div>
+        <p className={styles.hint}>These fields control the text in your homepage introduction. Your profile photo, project links and page layout are not changed here.</p>
         <form onSubmit={saveHomepageSettings} className={styles.form}>
           <label>Greeting<input value={heroSettings.greeting} onChange={e=>setHeroSettings(v=>({...v,greeting:e.target.value}))} maxLength={60}/></label>
           <label>Display name<input value={heroSettings.name} onChange={e=>setHeroSettings(v=>({...v,name:e.target.value}))} required maxLength={80}/></label>
-          <label>Rotating roles <span className={styles.hint}>One role per line, up to three.</span><textarea value={heroSettings.roles.join('\n')} onChange={e=>setHeroSettings(v=>({...v,roles:e.target.value.split('\n')}))} required maxLength={500}/></label>
+          <label>Role / focus <span className={styles.hint}>Displayed as one static line on the homepage.</span><input value={heroSettings.roles[0] ?? ''} onChange={e=>setHeroSettings(v=>({...v,roles:[e.target.value]}))} required maxLength={120}/></label>
           <label>Introduction<textarea value={heroSettings.description} onChange={e=>setHeroSettings(v=>({...v,description:e.target.value}))} required maxLength={700}/></label>
           <label>Terminal text<input value={heroSettings.terminal_text} onChange={e=>setHeroSettings(v=>({...v,terminal_text:e.target.value}))} maxLength={100}/></label>
           <label>Availability message<input value={heroSettings.availability_text} onChange={e=>setHeroSettings(v=>({...v,availability_text:e.target.value}))} maxLength={100}/></label>
