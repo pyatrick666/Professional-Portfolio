@@ -52,7 +52,7 @@ export default function HomePage() {
           <div className={styles.homeIdentity}>
             <Image
               src="/profile.jpg"
-              alt={hero.name}
+              alt="Portrait of Pratik Poudel"
               width={112}
               height={112}
               priority
