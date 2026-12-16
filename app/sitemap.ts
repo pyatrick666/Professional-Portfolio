@@ -19,5 +19,6 @@ const routes = [
 export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => ({
     url: `${siteUrl}${route}/`,
+    ...(route === '' ? { images: [`${siteUrl}/profile.jpg`] } : {}),
   }));
 }
