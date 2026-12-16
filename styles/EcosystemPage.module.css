@@ -589,3 +589,39 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
       homeTerminalCaret 1s steps(2,start) .25s infinite!important;
   }
 }
+
+
+/* Final homepage terminal sizing: reserve enough room for all 25 characters
+   and keep the blinking caret visible at the live typing edge. */
+.homeTerminalLine{overflow:visible}
+.homeTerminalTyping{
+  box-sizing:content-box;
+  flex:0 0 auto;
+  width:0;
+  max-width:none;
+  padding-right:2px;
+  border-right:1px solid var(--accent-color);
+  animation:
+    homeTerminalCycle 5s steps(25,end) .25s infinite,
+    homeTerminalCaret 1s steps(2,start) .25s infinite!important;
+}
+@keyframes homeTerminalCycle{
+  0%{width:0}
+  43%{width:25ch}
+  58%{width:25ch}
+  100%{width:0}
+}
+@keyframes homeTerminalCaret{
+  0%,49%{border-right-color:var(--accent-color)}
+  50%,100%{border-right-color:transparent}
+}
+@media(prefers-reduced-motion:reduce){
+  .homeTerminalTyping{
+    flex:0 0 auto;
+    width:0;
+    max-width:none;
+    animation:
+      homeTerminalCycle 5s steps(25,end) .25s infinite,
+      homeTerminalCaret 1s steps(2,start) .25s infinite!important;
+  }
+}
