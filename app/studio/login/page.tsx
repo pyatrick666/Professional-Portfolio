@@ -50,7 +50,7 @@ export default function StudioLoginPage() {
           <span>studio</span>
           <span className={styles.loginEditorPathActive}>login.tsx</span>
         </div>
-        <p className={styles.loginKicker}>// PRIVATE WORKSPACE</p>
+        <p className={styles.loginKicker}>{'// PRIVATE WORKSPACE'}</p>
         <h1>Sign in<span className={styles.loginPrompt}>_</span></h1>
         <p className={styles.loginIntro}>Enter your administrator credentials to continue.</p>
         <form onSubmit={submit} className={styles.form}>
