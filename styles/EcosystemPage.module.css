@@ -515,3 +515,18 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 
 /* The decorative PP badge and its orbit rings are intentionally removed from the homepage. */
 .homeAccent{display:none!important}
+
+
+/* Terminal-style typing for the small homepage command line */
+.homeTerminalTyping{
+  display:inline-block;
+  white-space:nowrap;
+  clip-path:inset(0 100% 0 0);
+  animation:homeTerminalType 2.15s steps(26,end) .2s forwards;
+}
+@keyframes homeTerminalType{
+  to{clip-path:inset(0 0 0 0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .homeTerminalTyping{clip-path:none;animation:none}
+}
