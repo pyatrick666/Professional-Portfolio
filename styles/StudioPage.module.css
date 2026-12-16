@@ -1005,3 +1005,31 @@
   mask-image:none;
 }
 .studioPage::after { opacity:1; }
+
+
+/* Restrained terminal typing treatment for Studio login and workspace headings. */
+.terminalTyping{
+  display:inline-block;
+  white-space:nowrap;
+  clip-path:inset(0 100% 0 0);
+  animation:studioTerminalType 1.65s steps(20,end) .18s forwards;
+}
+.terminalCursor{
+  display:inline-block;
+  width:.62em;
+  height:1em;
+  margin-left:.12em;
+  vertical-align:-.12em;
+  background:#75beef;
+  animation:studioTerminalBlink .9s steps(2,start) infinite;
+}
+@keyframes studioTerminalType{
+  to{clip-path:inset(0 0 0 0)}
+}
+@keyframes studioTerminalBlink{
+  to{visibility:hidden}
+}
+@media(prefers-reduced-motion:reduce){
+  .terminalTyping{clip-path:none;animation:none}
+  .terminalCursor{animation:none;opacity:1}
+}
