@@ -10,6 +10,9 @@
 }
 
 .copyrightFooter {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   flex: 0 0 26px;
   min-height: 26px;
   display: flex;
