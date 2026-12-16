@@ -56,11 +56,6 @@ export default function StudioLoginPage() {
           {error && <p className={styles.error} role="alert">{error}</p>}
           <button disabled={busy}>{busy ? 'Checking access…' : 'Sign in securely'}</button>
         </form>
-        <div className={styles.loginEditorStatus}>
-          <span>● ADMIN AUTHENTICATION</span>
-          <span>UTF-8</span>
-          <span>TypeScript JSX</span>
-        </div>
       </section>
     </main>
   );
