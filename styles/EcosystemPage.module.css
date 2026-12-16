@@ -591,8 +591,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 }
 
 
-/* Final homepage terminal sizing: reserve enough room for all 25 characters
-   and keep the blinking caret visible at the live typing edge. */
+/* Final homepage terminal sizing: leave extra room for the final character and caret. */
 .homeTerminalLine{overflow:visible}
 .homeTerminalTyping{
   box-sizing:content-box;
@@ -607,8 +606,8 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 }
 @keyframes homeTerminalCycle{
   0%{width:0}
-  43%{width:25ch}
-  58%{width:25ch}
+  43%{width:calc(25ch + 0.8em)}
+  58%{width:calc(25ch + 0.8em)}
   100%{width:0}
 }
 @keyframes homeTerminalCaret{
