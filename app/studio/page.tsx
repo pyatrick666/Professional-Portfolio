@@ -178,7 +178,7 @@ export default function StudioPage() {
 
   return (
     <main className={styles.studioPage}>
-      <header className={styles.studioHeader}><div><h1><span className={styles.terminalTyping}>Admin portal</span><span className={styles.terminalCursor} aria-hidden="true" /></h1><p className={styles.subtle}>{email}</p></div><div className={styles.headerActions}><Link href="/" className={styles.siteLink}>View site <VscArrowRight /></Link><button className={styles.refresh} onClick={()=>{setLoading(true);void loadData();}}><VscRefresh /> Refresh</button><button className={styles.logout} onClick={signOut}><VscSignOut /> Sign out</button></div></header>
+      <header className={styles.studioHeader}><div><h1>Admin portal</h1><p className={styles.subtle}>{email}</p></div><div className={styles.headerActions}><Link href="/" className={styles.siteLink}>View site <VscArrowRight /></Link><button className={styles.refresh} onClick={()=>{setLoading(true);void loadData();}}><VscRefresh /> Refresh</button><button className={styles.logout} onClick={signOut}><VscSignOut /> Sign out</button></div></header>
       <nav className={styles.studioNav} aria-label="Admin sections">
 <a href="#homepage">Homepage</a><a href="#projects">Projects</a><a href="#inbox">Messages</a>
       </nav>
