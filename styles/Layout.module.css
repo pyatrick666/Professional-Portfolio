@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Allura&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
 
 .layout {
   display: flex;
@@ -7,6 +7,24 @@
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
+}
+
+.copyrightFooter {
+  flex: 0 0 31px;
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--secondary-text);
+  font-family: 'Allura', cursive;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0.9;
+  user-select: none;
 }
 
 .main {
