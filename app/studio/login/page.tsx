@@ -1,7 +1,6 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { VscCode } from 'react-icons/vsc';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import styles from '@/styles/StudioPage.module.css';
@@ -39,17 +38,6 @@ export default function StudioLoginPage() {
   return (
     <main className={styles.loginPage}>
       <section className={styles.loginCard} aria-label="Studio sign in">
-        <div className={styles.loginEditorHeader}>
-          <VscCode aria-hidden="true" />
-          <span>PRATIK POUDEL</span>
-          <span className={styles.loginEditorDivider}>/</span>
-          <span className={styles.loginEditorMuted}>PORTFOLIO STUDIO</span>
-        </div>
-        <div className={styles.loginEditorPath}>
-          <span>EXPLORER</span>
-          <span>studio</span>
-          <span className={styles.loginEditorPathActive}>login.tsx</span>
-        </div>
         <p className={styles.loginKicker}><span className={styles.terminalTyping}>{'// PRIVATE WORKSPACE'}</span><span className={styles.terminalCursor} aria-hidden="true" /></p>
         <h1>Sign in<span className={styles.loginPrompt}>_</span></h1>
         <p className={styles.loginIntro}>Enter your administrator credentials to continue.</p>
