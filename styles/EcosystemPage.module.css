@@ -530,3 +530,10 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 @media(prefers-reduced-motion:reduce){
   .homeTerminalTyping{clip-path:none;animation:none}
 }
+
+
+/* The homepage terminal line types even when Reduce Motion is enabled. */
+.homeTerminalTyping{
+  clip-path:inset(0 100% 0 0);
+  animation:homeTerminalType 2.15s steps(26,end) .2s forwards!important;
+}
