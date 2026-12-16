@@ -537,3 +537,32 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
   clip-path:inset(0 100% 0 0);
   animation:homeTerminalType 2.15s steps(26,end) .2s forwards!important;
 }
+
+
+/* Real terminal caret: attached to the text edge and follows each character.
+   It types, pauses, erases, and repeats for every page visit. */
+.homeTerminalTyping{
+  display:inline-block;
+  width:0;
+  max-width:100%;
+  overflow:hidden;
+  white-space:nowrap;
+  vertical-align:bottom;
+  border-right:1px solid var(--accent-color);
+  padding-right:2px;
+  clip-path:none!important;
+  animation:homeTerminalCycle 5s steps(25,end) .25s infinite!important;
+}
+@keyframes homeTerminalCycle{
+  0%{width:0}
+  43%{width:25ch}
+  58%{width:25ch}
+  100%{width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .homeTerminalTyping{
+    width:25ch;
+    max-width:100%;
+    animation:homeTerminalCycle 5s steps(25,end) .25s infinite!important;
+  }
+}
