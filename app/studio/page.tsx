@@ -65,7 +65,7 @@ export default function StudioPage() {
     setMessages(messageResult.data ?? []);
     if (heroResult.data?.value) {
       const value = heroResult.data.value as Partial<HeroSettings>;
-      setHeroSettings({ ...defaultHeroSettings, ...value, terminal_text: typeof value.terminal_text === 'string' ? value.terminal_text.replace(/\\busefull\\b/gi, 'useful') : defaultHeroSettings.terminal_text, roles: Array.isArray(value.roles) ? value.roles : defaultHeroSettings.roles });
+      setHeroSettings({ ...defaultHeroSettings, ...value, terminal_text: typeof value.terminal_text === 'string' ? value.terminal_text.replace(/\busefull\b/gi, 'useful') : defaultHeroSettings.terminal_text, roles: Array.isArray(value.roles) ? value.roles : defaultHeroSettings.roles });
     }
     setLoading(false);
   }, [router]);
@@ -116,7 +116,7 @@ export default function StudioPage() {
       name: heroSettings.name.trim(),
       roles: heroSettings.roles.map(role => role.trim()).filter(Boolean).slice(0, 1),
       description: heroSettings.description.trim(),
-      terminal_text: heroSettings.terminal_text.trim().replace(/\\busefull\\b/gi, 'useful'),
+      terminal_text: heroSettings.terminal_text.trim().replace(/\busefull\b/gi, 'useful'),
       availability_text: heroSettings.availability_text.trim(),
     };
     if (!cleaned.name || !cleaned.description || !cleaned.roles.length) {
