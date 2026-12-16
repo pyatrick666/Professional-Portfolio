@@ -863,3 +863,132 @@
   .loginPage .loginCard{padding:32px 20px 26px}
   .loginPage .loginBrandBottom{flex-wrap:wrap}
 }
+
+
+/* VS Code workspace theme — restored for Studio login and admin portal */
+.loginPage {
+  --vsc-bg:#1e1e1e; --vsc-panel:#252526; --vsc-line:#3c3c3c;
+  --vsc-text:#cccccc; --vsc-muted:#858585; --vsc-blue:#007acc;
+  min-height:100svh; display:grid; place-items:center; padding:28px 18px;
+  color:var(--vsc-text);
+  background:radial-gradient(ellipse at 50% 0,rgba(0,122,204,.10),transparent 48%),#1e1e1e;
+}
+.loginPage .loginLayout { display:none; }
+.loginPage .loginCard {
+  position:relative; width:min(100%,520px); padding:0 30px 24px; overflow:hidden;
+  border:1px solid #454545; border-radius:5px; background:#252526;
+  box-shadow:0 18px 55px rgba(0,0,0,.42); color:#cccccc;
+}
+.loginPage .loginCard::before,.loginPage .loginCard::after { display:none; }
+.loginPage .loginEditorHeader {
+  display:flex; align-items:center; gap:9px; min-height:48px; margin:0 -30px 22px;
+  padding:0 17px; border-bottom:1px solid #333; background:#333;
+  color:#d4d4d4; font:11px var(--font-mono); letter-spacing:.04em;
+}
+.loginPage .loginEditorHeader svg { color:#49a9e9; font-size:17px; }
+.loginPage .loginEditorDivider,.loginPage .loginEditorMuted { color:#858585; }
+.loginPage .loginEditorPath {
+  display:flex; align-items:center; gap:12px; margin:0 -30px 27px;
+  padding:9px 17px; border-bottom:1px solid #333; background:#252526;
+  color:#858585; font:10px var(--font-mono);
+}
+.loginPage .loginEditorPath span:first-child { color:#bbb; letter-spacing:.1em; }
+.loginPage .loginEditorPathActive { color:#d4d4d4!important; }
+.loginPage .loginEditorPathActive::before { content:"TSX"; margin-right:6px; color:#519aba; font-size:9px; }
+.loginPage .loginKicker { margin:0 0 10px; color:#6a9955; font:11px var(--font-mono); letter-spacing:0; }
+.loginPage .loginCard h1 { margin:0; color:#dcdcaa; font:600 30px/1.25 var(--font-mono); letter-spacing:-.04em; text-shadow:none; }
+.loginPage .loginPrompt { color:#569cd6; animation:none; }
+.loginPage .loginIntro { margin:9px 0 26px; color:#9d9d9d; font-size:12px; line-height:1.6; }
+.loginPage .form { display:grid; gap:17px; margin:0; }
+.loginPage .form label { display:grid; gap:7px; color:#ccc; font:11px var(--font-mono); letter-spacing:0; }
+.loginPage .form input {
+  width:100%; min-height:43px; padding:10px 12px; border:1px solid #555; border-radius:2px;
+  outline:none; background:#1e1e1e; color:#d4d4d4; font:13px var(--font-mono); box-shadow:none;
+}
+.loginPage .form input:hover { border-color:#777; }
+.loginPage .form input:focus { border-color:#007acc; background:#1e1e1e; box-shadow:0 0 0 1px #007acc; }
+.loginPage .passwordField { position:relative; display:block; }
+.loginPage .passwordField input { padding-right:66px; }
+.loginPage .form .passwordToggle {
+  position:absolute; top:50%; right:7px; min-width:42px; min-height:28px; padding:4px 7px;
+  transform:translateY(-50%); border:0; border-radius:2px; background:transparent;
+  color:#75bfff; box-shadow:none; font:10px var(--font-mono); cursor:pointer;
+}
+.loginPage .form .passwordToggle:hover:not(:disabled) { transform:translateY(-50%); background:#333; box-shadow:none; }
+.loginPage .form button:not(.passwordToggle) {
+  min-height:42px; margin-top:4px; padding:10px 14px; border:1px solid #0e639c;
+  border-radius:2px; background:#0e639c; color:#fff; box-shadow:none;
+  font:12px var(--font-mono); letter-spacing:.02em; text-transform:none;
+}
+.loginPage .form button:not(.passwordToggle):hover:not(:disabled) { transform:none; border-color:#1177bb; background:#1177bb; color:#fff; box-shadow:none; }
+.loginPage .form button:disabled { opacity:.6; cursor:wait; }
+.loginPage .error { margin:0; padding:10px 12px; border:1px solid #6b3535; border-radius:2px; background:#3b2020; color:#f48771; font-size:12px; }
+.loginPage .loginEditorStatus {
+  display:flex; justify-content:space-between; gap:10px; margin:24px -30px -24px;
+  padding:8px 13px; background:#007acc; color:#fff; font:9px var(--font-mono);
+}
+.loginPage .loginEditorStatus span:first-child { margin-right:auto; }
+.loginPage .loginFoot { display:none; }
+.studioPage {
+  --vsc-bg:#1e1e1e; --vsc-panel:#252526; --vsc-line:#3c3c3c;
+  --vsc-text:#ccc; --vsc-muted:#858585; --vsc-blue:#007acc;
+  position:relative; isolation:isolate; width:100%; max-width:none; min-height:100svh;
+  margin:0; padding:76px max(20px,calc((100vw - 1280px)/2)) 42px;
+  overflow:visible; border:0; border-radius:0; background:#1e1e1e; color:#ccc;
+  font-family:var(--font-mono);
+}
+.studioPage::before {
+  content:"  ◇   PRATIK POUDEL  —  PORTFOLIO STUDIO";
+  position:absolute; top:0; left:0; right:0; display:flex; align-items:center;
+  height:42px; padding:0 22px; border-bottom:1px solid #454545;
+  background:#333; color:#d4d4d4; font:11px var(--font-mono); letter-spacing:.04em;
+}
+.studioPage::after {
+  content:"●  MAIN     PORTFOLIO STUDIO                                      ADMIN SESSION";
+  position:fixed; z-index:10; right:0; bottom:0; left:0; min-height:22px;
+  padding:5px 14px; background:#007acc; color:#fff; font:9px var(--font-mono);
+  letter-spacing:.04em; pointer-events:none;
+}
+.studioPage .studioHeader { align-items:center; padding:0 0 18px; border-bottom:1px solid #3c3c3c; background:transparent; box-shadow:none; backdrop-filter:none; }
+.studioPage .studioHeader h1 { color:#dcdcaa; font:600 22px var(--font-mono); letter-spacing:-.03em; text-shadow:none; }
+.studioPage .studioHeader h1::before { content:""; }
+.studioPage .subtle,.studioPage .manageInfo small,.studioPage .empty,.studioPage .messageMeta,.studioPage .studioFooter,.studioPage .messageTop a { color:#858585; }
+.studioPage .studioNav { position:relative; top:auto; display:flex; gap:0; flex-wrap:wrap; margin:0 0 20px; padding:0; border-bottom:1px solid #3c3c3c; background:#252526; }
+.studioPage .studioNav a {
+  min-height:39px; padding:12px 16px 10px; border:0; border-right:1px solid #333;
+  border-radius:0; background:#2d2d30; color:#a8a8a8; font:11px var(--font-mono); text-decoration:none;
+}
+.studioPage .studioNav a:first-child { border-top:1px solid #007acc; color:#fff; background:#1e1e1e; }
+.studioPage .studioNav a:hover { color:#fff; background:#333; border-color:#333; box-shadow:none; }
+.studioPage .headerActions { gap:7px; }
+.studioPage .headerActions button,.studioPage .siteLink { border:1px solid #555; border-radius:2px; background:#2d2d30; color:#ccc; font:10px var(--font-mono); text-decoration:none; }
+.studioPage .headerActions button:hover,.studioPage .siteLink:hover { border-color:#007acc; color:#fff; background:#333; box-shadow:none; }
+.studioPage .headerActions .logout { border-color:#704040; color:#f48771; }
+.studioPage .panel,.studioPage .denied { border:1px solid #3c3c3c; border-radius:2px; background:#252526; box-shadow:none; backdrop-filter:none; }
+.studioPage .panelHead h2,.studioPage .manageInfo strong,.studioPage .messageTop strong { color:#d4d4d4; }
+.studioPage .panelHead>span,.studioPage .status { border:1px solid #454545; border-radius:2px; background:#2d2d30; color:#9cdcfe; }
+.studioPage .form label { color:#ccc; font:11px var(--font-mono); }
+.studioPage .form input,.studioPage .form textarea,.studioPage .form select,.studioPage .inboxFilters input,.studioPage .inboxFilters select {
+  border:1px solid #555; border-radius:2px; background:#1e1e1e; color:#d4d4d4; font:12px var(--font-mono);
+}
+.studioPage .form input:focus,.studioPage .form textarea:focus,.studioPage .form select:focus,.studioPage .inboxFilters input:focus,.studioPage .inboxFilters select:focus { border-color:#007acc; box-shadow:0 0 0 1px #007acc; }
+.studioPage .form button,.studioPage .denied button { border:1px solid #0e639c; border-radius:2px; background:#0e639c; color:#fff; font:11px var(--font-mono); }
+.studioPage .form button:hover,.studioPage .denied button:hover { background:#1177bb; }
+.studioPage .manageActions button,.studioPage .messageActions button,.studioPage .panelTools button { border:1px solid #555; border-radius:2px; background:#2d2d30; color:#ccc; font:10px var(--font-mono); }
+.studioPage .manageActions button:hover,.studioPage .messageActions button:hover,.studioPage .panelTools button:hover { border-color:#007acc; color:#fff; box-shadow:none; }
+.studioPage .notice { border:1px solid #3c3c3c; border-left:3px solid #007acc; border-radius:2px; background:#252526; color:#ccc; }
+.studioPage .studioFooter { border-top:1px solid #3c3c3c; }
+@media(max-width:700px) {
+  .loginPage .loginCard { padding:0 20px 20px; }
+  .loginPage .loginEditorHeader,.loginPage .loginEditorPath { margin-left:-20px; margin-right:-20px; }
+  .loginPage .loginEditorStatus { margin-left:-20px; margin-right:-20px; }
+  .loginPage .loginEditorStatus span:not(:first-child) { display:none; }
+  .studioPage { padding:68px 14px 42px; }
+  .studioPage::before { padding:0 14px; font-size:10px; }
+  .studioPage .studioHeader { align-items:flex-start; flex-direction:column; }
+  .studioPage .headerActions { width:100%; flex-wrap:wrap; }
+  .studioPage .headerActions button,.studioPage .siteLink { flex:1; justify-content:center; }
+  .studioPage .studioNav a { flex:1; justify-content:center; padding:11px 8px; }
+  .studioPage::after { font-size:8px; }
+}
+@media(prefers-reduced-motion:reduce) { .loginPage .form input,.loginPage .form button { transition:none; } }
