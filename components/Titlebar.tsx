@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { assetPath } from '@/lib/assets';
 import styles from '@/styles/Titlebar.module.css';
 
@@ -14,7 +15,9 @@ const Titlebar = ({ onOpenCommandPalette }: TitlebarProps) => {
 
   return (
     <section className={styles.titlebar}>
-      <img src={assetPath('/logo.svg')} alt="Pratik Poudel PP logo" width="15" height="15" className={styles.icon} />
+      <Link href="/" aria-label="Go to homepage" title="Go to homepage">
+        <img src={assetPath('/logo.svg')} alt="Pratik Poudel PP logo" width="15" height="15" className={styles.icon} />
+      </Link>
       <div className={styles.items}>
         <p>File</p><p>Edit</p>
         <p onClick={handleViewClick} className={styles.menuItem} title="Open Command Palette (Ctrl+Shift+P)">View</p>
