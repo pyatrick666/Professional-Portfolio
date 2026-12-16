@@ -6,7 +6,7 @@ import '@/styles/globals.css';
 import '@/styles/themes.css';
 
 const siteUrl = 'https://pratikpoudel.info.np';
-const socialImage = `${siteUrl}/social-preview.png`;
+const socialImage = `${siteUrl}/profile.jpg`;
 const portraitImage = `${siteUrl}/profile.jpg`;
 
 const personJsonLd = {
@@ -118,7 +118,7 @@ export const metadata: Metadata = {
         url: socialImage,
         width: 1200,
         height: 630,
-        alt: 'Pratik Poudel — Software Engineering, Full-Stack Development, Networking and Mobile Development',
+        alt: 'Portrait of Pratik Poudel',
       },
     ],
   },
@@ -131,7 +131,7 @@ export const metadata: Metadata = {
     images: [socialImage],
     title: 'Pratik Poudel | Software Engineering Portfolio',
     description:
-      'Software Engineering • Full-Stack Development • Networking • Mobile Development',
+      'Official portfolio of Pratik Poudel, software developer and Information Technology student in Nepal.',
   },
 };
 
