@@ -39,6 +39,7 @@ export default function HomePage() {
         setHero({
           ...defaultHero,
           ...value,
+          terminal_text: typeof value.terminal_text === 'string' ? value.terminal_text.replace(/\\busefull\\b/gi, 'useful') : defaultHero.terminal_text,
           roles: Array.isArray(value.roles) && value.roles.length ? value.roles : defaultHero.roles,
         });
       });
