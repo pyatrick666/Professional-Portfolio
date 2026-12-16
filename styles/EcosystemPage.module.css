@@ -566,3 +566,26 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
     animation:homeTerminalCycle 5s steps(25,end) .25s infinite!important;
   }
 }
+
+
+/* Refined terminal caret: it stays attached to the typing edge, blinks,
+   and the complete type/pause/erase sequence restarts on every page visit. */
+.homeTerminalTyping{
+  width:0;
+  border-right:1px solid var(--accent-color);
+  animation:
+    homeTerminalCycle 5s steps(25,end) .25s infinite,
+    homeTerminalCaret 1s steps(2,start) .25s infinite!important;
+}
+@keyframes homeTerminalCaret{
+  0%,49%{border-right-color:var(--accent-color)}
+  50%,100%{border-right-color:transparent}
+}
+@media(prefers-reduced-motion:reduce){
+  .homeTerminalTyping{
+    width:0;
+    animation:
+      homeTerminalCycle 5s steps(25,end) .25s infinite,
+      homeTerminalCaret 1s steps(2,start) .25s infinite!important;
+  }
+}
