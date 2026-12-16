@@ -1033,3 +1033,78 @@
   .terminalTyping{clip-path:none;animation:none}
   .terminalCursor{animation:none;opacity:1}
 }
+
+
+/* Keep the terminal typing effect active regardless of the OS Reduce Motion setting. */
+.loginPage .terminalTyping{
+  clip-path:inset(0 100% 0 0);
+  animation:studioTerminalType 1.65s steps(20,end) .18s forwards!important;
+}
+.loginPage .terminalCursor{
+  animation:studioTerminalBlink .9s steps(2,start) infinite!important;
+  opacity:1;
+}
+
+/* VS Code editor chrome: clean sign-in panel without the redundant brand/explorer bars. */
+.loginPage{
+  --vsc-bg:#1e1e1e;
+  --vsc-panel:#252526;
+  --vsc-line:#3c3c3c;
+  --vsc-text:#d4d4d4;
+  --vsc-muted:#858585;
+  --vsc-blue:#007acc;
+  min-height:100svh;
+  padding:clamp(20px,5vw,48px);
+  background:#1e1e1e;
+  color:#d4d4d4;
+  font-family:var(--font-mono);
+}
+.loginPage .loginCard{
+  width:min(100%,440px);
+  padding:clamp(26px,5vw,38px);
+  border:1px solid #454545;
+  border-radius:4px;
+  background:#252526;
+  box-shadow:0 24px 70px rgba(0,0,0,.42);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.loginPage .loginCard::before{display:none}
+.loginPage .loginKicker{margin:0 0 12px;color:#6a9955;font:11px var(--font-mono)}
+.loginPage .loginCard h1{color:#dcdcaa;font:600 30px/1.25 var(--font-mono);letter-spacing:-.04em}
+.loginPage .loginIntro{color:#9d9d9d;font-size:12px;line-height:1.7}
+.loginPage .form label{color:#ccc;font:11px var(--font-mono)}
+.loginPage .form input{
+  min-height:43px;
+  border:1px solid #555;
+  border-radius:2px;
+  background:#1e1e1e;
+  color:#d4d4d4;
+  font:13px var(--font-mono);
+  box-shadow:none;
+}
+.loginPage .form input:focus{border-color:#007acc;box-shadow:0 0 0 1px #007acc}
+.loginPage .form button:not(.passwordToggle){
+  min-height:42px;
+  border:1px solid #0e639c;
+  border-radius:2px;
+  background:#0e639c;
+  color:#fff;
+  font:12px var(--font-mono);
+  box-shadow:none;
+}
+.loginPage .form button:not(.passwordToggle):hover:not(:disabled){background:#1177bb;border-color:#1177bb}
+.loginPage .passwordToggle{color:#75bfff;font:10px var(--font-mono)}
+.loginPage .loginEditorStatus{
+  margin:24px calc(-1 * clamp(26px,5vw,38px)) calc(-1 * clamp(26px,5vw,38px));
+  padding:8px 13px;
+  border-radius:0;
+  background:#007acc;
+  color:#fff;
+  font:9px var(--font-mono);
+}
+@media(max-width:520px){
+  .loginPage{padding:18px}
+  .loginPage .loginCard{padding:26px 20px}
+  .loginPage .loginEditorStatus{margin:24px -20px -26px}
+}
