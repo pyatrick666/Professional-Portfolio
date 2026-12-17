@@ -73,7 +73,9 @@ export default function HomePage() {
           <p className={styles.homeDescription}>{hero.description}</p>
 
           <p className={styles.homeTerminalLine} aria-label="Currently building and learning">
-            <span aria-hidden="true">&gt;</span><span className={styles.homeTerminalTyping}>{hero.terminal_text}</span>
+            <span aria-hidden="true">&gt;</span>
+            <span className={styles.homeTerminalTyping}>{hero.terminal_text}</span>
+            <span className={styles.homeTerminalCursor} aria-hidden="true" />
           </p>
 
           <div className={styles.availabilityBanner} role="status">
