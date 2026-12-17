@@ -624,3 +624,25 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
       homeTerminalCaret 1s steps(2,start) .25s infinite!important;
   }
 }
+
+
+/* Keep the caret as a separate element so it follows the animated text width. */
+.homeTerminalTyping{
+  border-right:0!important;
+}
+.homeTerminalCursor{
+  display:inline-block;
+  flex:0 0 6px;
+  width:6px;
+  height:12px;
+  margin-left:-6px;
+  background:var(--accent-color);
+  opacity:1;
+  animation:homeCursorBlink 1.1s steps(2,start) infinite!important;
+}
+@media(max-width:620px){
+  .homeTerminalCursor{height:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .homeTerminalCursor{animation:none!important;opacity:1}
+}
