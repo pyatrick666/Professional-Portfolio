@@ -19,6 +19,9 @@ interface BottombarProps {
 const Bottombar = ({ onTerminalToggle, isTerminalOpen }: BottombarProps) => {
   return (
     <footer className={styles.bottomBar}>
+      <span className={styles.copyright} aria-label="Copyright Pratik Poudel 2026">
+        © Pratik Poudel 2026
+      </span>
       <div className={styles.container}>
         <Link href="/studio/login" className={styles.section} aria-label="Open admin portal login">
           <VscSourceControl className={styles.icon} />
