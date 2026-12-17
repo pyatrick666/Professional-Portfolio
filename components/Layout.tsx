@@ -116,9 +116,6 @@ const Layout = ({ children }: LayoutProps) => {
           </div>
         </div>
       </div>
-      <footer className={styles.copyrightFooter} aria-label="Copyright">
-        © Pratik Poudel 2026
-      </footer>
       <Bottombar onTerminalToggle={toggleTerminal} isTerminalOpen={isTerminalOpen} />
       <CommandPalette
         isOpen={isCommandPaletteOpen}
