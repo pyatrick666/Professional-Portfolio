@@ -111,6 +111,29 @@
   line-height: 1.6;
 }
 
+.phoneInput {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.countryCode {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.phoneInput input {
+  border-radius: 0 6px 6px 0;
+}
+
 .submit {
   display: inline-flex;
   min-height: 50px;
@@ -130,6 +153,12 @@
 .submit:hover {
   filter: brightness(1.06);
   transform: translateY(-1px);
+}
+
+.submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+  transform: none;
 }
 
 .note,
