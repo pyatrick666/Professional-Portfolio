@@ -67,15 +67,27 @@ Deno.serve(async (request: Request) => {
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const message = typeof body.message === "string" ? body.message.trim() : "";
-  const phone = typeof body.phone === "string" ? body.phone.trim() : null;
+  const rawPhone = typeof body.phone === "string" ? body.phone.trim() : "";
+  const phone = rawPhone || null;
   const organization = typeof body.organization === "string" ? body.organization.trim() : null;
-  const opportunity = typeof body.opportunity === "string" ? body.opportunity.trim() : null;
+  const opportunity = typeof body.opportunity === "string" ? body.opportunity.trim() : "";
+
+  const validEmail = /^[A-Z0-9.!#$%&'*+/=?^`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$/i.test(email);
+  const validOpportunities = new Set([
+    "Full-time / entry-level role",
+    "Internship",
+    "Freelance / paid project",
+    "Team project / collaboration",
+    "Other professional opportunity",
+  ]);
 
   if (name.length < 2 || name.length > 100) return json({ error: "Enter a name between 2 and 100 characters." }, 400, origin);
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400, origin);
+  if (email.length > 254 || !validEmail) return json({ error: "Enter a valid email address." }, 400, origin);
+  if (phone && !/^\+977\d{10}$/.test(phone)) return json({ error: "Enter exactly 10 mobile digits after the +977 country code." }, 400, origin);
   if (message.length < 10 || message.length > 5000) return json({ error: "Message must be between 10 and 5,000 characters." }, 400, origin);
-  if ((phone?.length ?? 0) > 40 || (organization?.length ?? 0) > 120 || (opportunity?.length ?? 0) > 120) {
-    return json({ error: "One of the optional fields is too long." }, 400, origin);
+  if (!validOpportunities.has(opportunity)) return json({ error: "Choose a valid opportunity type." }, 400, origin);
+  if ((organization?.length ?? 0) > 120) {
+    return json({ error: "The company / team field is too long." }, 400, origin);
   }
 
   const forwarded = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
