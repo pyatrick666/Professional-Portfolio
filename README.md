@@ -4,6 +4,8 @@ A personal developer portfolio built with **Next.js and TypeScript**, presented 
 
 <p align="center"><a href="https://pratikpoudel.info.np/"><strong>Visit the live portfolio →</strong></a></p>
 
+> **PROPRIETARY WORK — ALL RIGHTS RESERVED.** This is an original, individually authored work by Pratik Poudel. Public visibility is for viewing only; it is not an open-source release and does not grant permission to copy, reproduce, modify, redistribute, reverse-engineer, imitate, or use this work or its distinctive elements to create a clone. Prior written permission personally signed by Pratik Poudel is required for any such use. This restriction also states that AI training or automated reproduction is not authorised. See [LICENSE](./LICENSE) for the full proprietary notice.
+
 > Portfolio and project screenshots will be added in a later update.
 
 ## About
@@ -41,18 +43,9 @@ I'm open to internship and entry-level opportunities where I can contribute to a
 - Interactive terminal-style navigation
 - GitHub Pages deployment through GitHub Actions
 
-## Run locally
+## Source availability and permissions
 
-Requirements: Node.js 22 or later, npm, and Git.
-
-```bash
-git clone https://github.com/pyatrick666/Professional-Portfolio.git
-cd Professional-Portfolio
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000). To create a production build, run `npm run build`.
+This repository is public so visitors can inspect the portfolio's creator and follow the published work. **Access is not a licence.** Do not copy, reuse, reproduce, adapt, redistribute, reverse-engineer, imitate, or build a clone from this work without prior written permission personally signed by Pratik Poudel. No permission is granted for AI training or automated systems to reproduce this work. The complete terms are in [LICENSE](./LICENSE).
 
 ## Project structure
 
@@ -69,7 +62,6 @@ Professional-Portfolio/
 ├── next.config.ts
 └── package.json
 ```
-
 
 ## Contact
 
