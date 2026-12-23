@@ -23,26 +23,55 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
       </p>
       {items.map((item, index) => {
         const isEmail = item.social.toLowerCase() === 'email';
-        // Gmail's mobile website ignores compose query parameters in iOS Safari.
-        // Use Gmail's iOS compose URL scheme on iPhones; keep the web compose
-        // URL for desktop and other devices.
-        const href = isEmail
-          ? `https://mail.google.com/mail/u/0/?to=${encodeURIComponent(item.link.trim())}&tf=cm`
-          : item.href;
+        const address = item.link.trim();
+        const mailtoHref = `mailto:${address}`;
+        // Gmail's web compose query parameters are ignored by Mobile Safari.
+        // Use Gmail's app compose URL on iOS, the system mail handler on
+        // Android, and Gmail's compose page on desktop.
+        const gmailWebHref = `https://mail.google.com/mail/u/0/?view=cm&tf=cm&to=${encodeURIComponent(address)}`;
+        const gmailIosHref = `googlegmail:///co?to=${encodeURIComponent(address)}`;
 
         return (
           <p className={styles.line} key={index}>
             &nbsp;&nbsp;&nbsp;{item.social}:{' '}
             <a
-              href={href}
+              href={isEmail ? mailtoHref : item.href}
               target={isEmail ? undefined : '_blank'}
               rel={isEmail ? undefined : 'noopener noreferrer'}
               onClick={
                 isEmail
                   ? (event) => {
-                      if (/iPhone|iPad|iPod/i.test(window.navigator.userAgent)) {
-                        event.preventDefault();
-                        window.location.href = `googlegmail:///co?to=${encodeURIComponent(item.link.trim())}`;
+                      event.preventDefault();
+                      const userAgent = window.navigator.userAgent;
+                      const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+                      const isAndroid = /Android/i.test(userAgent);
+
+                      if (isIOS) {
+                        let fallbackTimer: number | undefined;
+                        const cleanup = () => {
+                          if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+                          document.removeEventListener('visibilitychange', onVisibilityChange);
+                          window.removeEventListener('pagehide', cleanup);
+                        };
+                        const onVisibilityChange = () => {
+                          if (document.visibilityState === 'hidden') cleanup();
+                        };
+
+                        document.addEventListener('visibilitychange', onVisibilityChange);
+                        window.addEventListener('pagehide', cleanup);
+                        window.location.href = gmailIosHref;
+                        fallbackTimer = window.setTimeout(() => {
+                          if (document.visibilityState === 'visible') {
+                            window.location.href = mailtoHref;
+                          }
+                          cleanup();
+                        }, 1400);
+                      } else if (isAndroid) {
+                        // mailto is the cross-app handoff Android browsers support.
+                        window.location.href = mailtoHref;
+                      } else {
+                        // Desktop: open Gmail's full compose view in a separate tab.
+                        window.open(gmailWebHref, '_blank', 'noopener,noreferrer');
                       }
                     }
                   : undefined
