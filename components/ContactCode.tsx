@@ -1,3 +1,5 @@
+"use client";
+
 import styles from '@/styles/ContactCode.module.css';
 
 export type ContactSocial = { social: string; link: string; href: string };
@@ -21,8 +23,9 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
       </p>
       {items.map((item, index) => {
         const isEmail = item.social.toLowerCase() === 'email';
-        // Use Gmail's HTTPS compose endpoint instead of mailto. This avoids
-        // iOS handing the email link to an unrelated app registered for mailto.
+        // Gmail's mobile website ignores compose query parameters in iOS Safari.
+        // Use Gmail's iOS compose URL scheme on iPhones; keep the web compose
+        // URL for desktop and other devices.
         const href = isEmail
           ? `https://mail.google.com/mail/u/0/?to=${encodeURIComponent(item.link.trim())}&tf=cm`
           : item.href;
@@ -30,7 +33,21 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
         return (
           <p className={styles.line} key={index}>
             &nbsp;&nbsp;&nbsp;{item.social}:{' '}
-            <a href={href} target="_blank" rel="noopener noreferrer">
+            <a
+              href={href}
+              target={isEmail ? undefined : '_blank'}
+              rel={isEmail ? undefined : 'noopener noreferrer'}
+              onClick={
+                isEmail
+                  ? (event) => {
+                      if (/iPhone|iPad|iPod/i.test(window.navigator.userAgent)) {
+                        event.preventDefault();
+                        window.location.href = `googlegmail:///co?to=${encodeURIComponent(item.link.trim())}`;
+                      }
+                    }
+                  : undefined
+              }
+            >
               {item.link}
             </a>
             ;
