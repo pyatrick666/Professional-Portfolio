@@ -51,15 +51,25 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
       <p className={styles.line}>
         <span className={styles.className}>.socials</span> &#123;
       </p>
-      {items.map((item, index) => (
-        <p className={styles.line} key={index}>
-          &nbsp;&nbsp;&nbsp;{item.social}:{' '}
-          <a href={item.href} target="_blank" rel="noopener noreferrer">
-            {item.link}
-          </a>
-          ;
-        </p>
-      ))}
+      {items.map((item, index) => {
+        // Email links must stay in the current browsing context so iOS can
+        // hand the mailto URL to the user's configured email app.
+        const isEmail = item.social.toLowerCase() === 'email';
+        const href = isEmail ? `mailto:${item.link.trim()}` : item.href;
+
+        return (
+          <p className={styles.line} key={index}>
+            &nbsp;&nbsp;&nbsp;{item.social}:{' '}
+            <a
+              href={href}
+              {...(!isEmail ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              {item.link}
+            </a>
+            ;
+          </p>
+        );
+      })}
       <p className={styles.line}>&#125;</p>
     </div>
   );
