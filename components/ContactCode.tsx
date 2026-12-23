@@ -24,7 +24,7 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
         // Use Gmail's HTTPS compose endpoint instead of mailto. This avoids
         // iOS handing the email link to an unrelated app registered for mailto.
         const href = isEmail
-          ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(item.link.trim())}`
+          ? `https://mail.google.com/mail/u/0/?to=${encodeURIComponent(item.link.trim())}&tf=cm`
           : item.href;
 
         return (
