@@ -24,18 +24,60 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
       {items.map((item, index) => {
         const isEmail = item.social.toLowerCase() === 'email';
         const address = item.link.trim();
-        // Use Gmail's web compose endpoint on every platform. The tf=1
-        // parameter requests compose mode and the to parameter pre-fills
-        // the recipient. Avoid mailto/app schemes so the destination stays Gmail.
-        const emailHref = `https://mail.google.com/mail/u/0/?ui=2&view=cm&fs=1&tf=1&to=${encodeURIComponent(address)}`;
+        const mailtoHref = `mailto:${address}`;
+        const gmailIosHref = `googlegmail:///co?to=${encodeURIComponent(address)}`;
+        const gmailAndroidHref = `intent://compose?to=${encodeURIComponent(address)}#Intent;scheme=mailto;package=com.google.android.gm;end`;
+        const gmailWebHref = `https://mail.google.com/mail/u/0/?view=cm&fs=1&to=${encodeURIComponent(address)}`;
 
         return (
           <p className={styles.line} key={index}>
             &nbsp;&nbsp;&nbsp;{item.social}:{' '}
             <a
-              href={isEmail ? emailHref : item.href}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={isEmail ? mailtoHref : item.href}
+              target={isEmail ? undefined : '_blank'}
+              rel={isEmail ? undefined : 'noopener noreferrer'}
+              onClick={
+                isEmail
+                  ? (event) => {
+                      event.preventDefault();
+                      const ua = window.navigator.userAgent;
+                      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+                      const isAndroid = /Android/i.test(ua);
+
+                      if (isIOS || isAndroid) {
+                        let fallbackTimer: number | undefined;
+                        let handedOff = false;
+                        const cleanup = () => {
+                          if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+                          document.removeEventListener('visibilitychange', onVisibilityChange);
+                          window.removeEventListener('pagehide', onPageHide);
+                        };
+                        const onVisibilityChange = () => {
+                          if (document.visibilityState === 'hidden') {
+                            handedOff = true;
+                            cleanup();
+                          }
+                        };
+                        const onPageHide = () => {
+                          handedOff = true;
+                          cleanup();
+                        };
+
+                        document.addEventListener('visibilitychange', onVisibilityChange);
+                        window.addEventListener('pagehide', onPageHide);
+                        window.location.href = isIOS ? gmailIosHref : gmailAndroidHref;
+                        fallbackTimer = window.setTimeout(() => {
+                          if (!handedOff && document.visibilityState === 'visible') {
+                            window.location.href = mailtoHref;
+                          }
+                          cleanup();
+                        }, 1600);
+                      } else {
+                        window.open(gmailWebHref, '_blank', 'noopener,noreferrer');
+                      }
+                    }
+                  : undefined
+              }
             >
               {item.link}
             </a>
