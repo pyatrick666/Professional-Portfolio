@@ -45,7 +45,12 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
                       const isAndroid = /Android/i.test(ua);
 
                       if (isIOS || isAndroid) {
-                        let fallbackTimer: number | undefined;
+                        const fallbackTimer = window.setTimeout(() => {
+                          if (!handedOff && document.visibilityState === 'visible') {
+                            window.location.href = mailtoHref;
+                          }
+                          cleanup();
+                        }, 1600);
                         let handedOff = false;
                         const cleanup = () => {
                           if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
@@ -66,12 +71,6 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
                         document.addEventListener('visibilitychange', onVisibilityChange);
                         window.addEventListener('pagehide', onPageHide);
                         window.location.href = isIOS ? gmailIosHref : gmailAndroidHref;
-                        fallbackTimer = window.setTimeout(() => {
-                          if (!handedOff && document.visibilityState === 'visible') {
-                            window.location.href = mailtoHref;
-                          }
-                          cleanup();
-                        }, 1600);
                       } else {
                         window.open(gmailWebHref, '_blank', 'noopener,noreferrer');
                       }
