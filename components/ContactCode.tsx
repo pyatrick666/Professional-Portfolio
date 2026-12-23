@@ -45,6 +45,7 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
                       const isAndroid = /Android/i.test(ua);
 
                       if (isIOS || isAndroid) {
+                        // Keep the fallback timer immutable so ESLint's prefer-const rule passes.
                         const fallbackTimer = window.setTimeout(() => {
                           if (!handedOff && document.visibilityState === 'visible') {
                             window.location.href = mailtoHref;
