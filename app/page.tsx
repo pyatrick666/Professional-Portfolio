@@ -19,8 +19,8 @@ type HeroSettings = {
 const defaultHero: HeroSettings = {
   greeting: 'Hello, I’m',
   name: 'Pratik Poudel',
-  roles: ['Computer Systems Engineering', 'Web & Mobile Development', 'Networking & Technology'],
-  description: 'I’m an Information Technology student focused on Computer Systems Engineering, building practical projects across web, mobile and embedded development. I enjoy turning ideas into useful technology while growing my skills in software development and networking.',
+  roles: ['Junior Software Developer', 'Computer Systems Engineering', 'Web & Mobile Development'],
+  description: 'I’m an Information Technology undergraduate focused on Computer Systems Engineering, building practical web, mobile, desktop and embedded projects while developing my software engineering skills.',
   terminal_text: 'building something useful',
   availability_text: 'Open to hire and teamwork',
 };
