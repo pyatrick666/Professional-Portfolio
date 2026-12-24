@@ -20,19 +20,30 @@ My technical interests include:
 - Embedded systems and practical hardware projects
 - UI/UX design
 
-I'm open to internship and entry-level opportunities where I can contribute to a team and continue developing through practical work.
+I'm open to junior software development opportunities, collaboration and suitable employment in Nepal or remotely.
 
 ## Skills and tools
 
 | Area | Skills / technologies |
 | --- | --- |
-| Programming | Python, JavaScript, TypeScript, Java, Dart, C#, PHP, SQL |
-| AI & data | AI and machine learning with Python |
-| Web & mobile | React, Next.js, Flutter, web development, mobile app development |
-| Networking & security | Networking fundamentals, Burp Suite |
-| Databases & systems | PostgreSQL, MySQL, Linux |
-| Design & workflow | Figma, Canva, Git, GitHub |
-| Currently learning | Ruby programming |
+| Programming | C, C#, Python, JavaScript, TypeScript, PHP, Java, Dart, SQL |
+| Web & application development | HTML5, CSS3, Bootstrap, React, Next.js, Vite, Flutter, Windows Forms, FastAPI |
+| Databases & data access | MySQL, PostgreSQL, SQL Server, SQLite, Supabase, SQLAlchemy, ADO.NET |
+| Tools & platforms | Git, GitHub, Linux, Visual Studio, VS Code, XAMPP, Render |
+| Networking & security | Networking fundamentals, troubleshooting, Burp Suite, cybersecurity awareness |
+| Design & additional study | Figma, UI/UX, Canva, AI and machine learning with Python, DevOps and Agile coursework |
+| Currently learning | Ruby programming and MongoDB |
+
+## Selected projects
+
+- **SajiloBillss:** React, TypeScript, FastAPI, Python, SQLAlchemy and PostgreSQL business-invoicing MVP.
+- **Hotel Information & Table Booking System:** React, TypeScript, Supabase and PostgreSQL booking-request application.
+- **CarRentalApp:** C# Windows Forms, ADO.NET and SQL Server desktop application.
+- **Cit-E Cycling Web Portal:** PHP, MySQL, HTML, CSS and Bootstrap coursework project.
+- **Warehouse Cyber Awareness 360°:** HTML, CSS, JavaScript and A-Frame interactive learning prototype.
+- **Raspberry Pi Pico:** MicroPython, RP2040 PIO and DHT22 sensor integration.
+- **ChessMate:** Flutter and Dart mobile chess project.
+- **Account Registration System:** C#, OOP and local file I/O learning project.
 
 ## Highlights
 
