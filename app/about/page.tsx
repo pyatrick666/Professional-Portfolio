@@ -25,11 +25,11 @@ const fallbackAbout: AboutContent = {
     { period: '2019 — 2021', qualification: '+2 Computer Science', institution: 'New Horizon College, Butwal, Nepal' }
   ],
   skills: [
-    { category: 'Programming', items: ['C', 'C#', 'Python', 'JavaScript', 'TypeScript', 'PHP', 'Java', 'Dart', 'SQL', 'Ruby (Learning)'] },
-    { category: 'Web & Application Development', items: ['HTML5', 'CSS3', 'Bootstrap', 'React', 'Next.js', 'Vite', 'Flutter', 'Windows Forms', 'FastAPI'] },
+    { category: 'Programming', items: ['C#', 'Python', 'PHP', 'JavaScript', 'TypeScript', 'Dart', 'Java', 'SQL', 'C (Familiar)', 'Ruby (Learning)'] },
+    { category: 'Web & Application Development', items: ['HTML5', 'CSS3', 'Bootstrap', 'Tailwind CSS', 'React', 'Next.js', 'Vite', 'Node.js', 'Express', 'FastAPI', 'Flutter', 'Windows Forms', 'A-Frame'] },
     { category: 'Databases & Data Access', items: ['MySQL', 'PostgreSQL', 'SQL Server', 'SQLite', 'Supabase', 'SQLAlchemy', 'ADO.NET', 'MongoDB (Learning)'] },
     { category: 'Networking & Security', items: ['Networking Fundamentals', 'Troubleshooting', 'Burp Suite', 'Cybersecurity Awareness'] },
-    { category: 'Tools & Platforms', items: ['Git', 'GitHub', 'Linux', 'Visual Studio', 'VS Code', 'XAMPP', 'Render'] },
+    { category: 'Tools & Platforms', items: ['Git', 'GitHub', 'Linux', 'Visual Studio', 'VS Code', 'XAMPP', 'Render', 'Android'] },
     { category: 'Design & Additional Study', items: ['Figma', 'UI/UX Design', 'Canva', 'Graphic Design', 'AI & Machine Learning with Python', 'DevOps & Agile (Coursework)'] }
   ],
   focus: 'I’m open to teamwork or hire. I’m looking to contribute to real projects, collaborate with a team and keep improving through practical experience.'
