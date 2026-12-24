@@ -17,20 +17,20 @@ const fallbackAbout: AboutContent = {
   githubUrl: 'https://github.com/pyatrick666',
   contactUrl: '/contact',
   intro: [
-    'I’m Pratik Poudel, an undergraduate Information Technology student focused on Computer Systems Engineering. I enjoy turning what I learn into practical software and technology projects.',
-    'I build and explore projects across mobile, desktop, web and embedded development, while strengthening my foundations in networking and computer systems. My technical interests also include AI and machine learning with Python. I’m interested in internship and entry-level opportunities where I can contribute to a team, learn from real projects and deliver useful work.'
+    'I’m Pratik Poudel, an undergraduate Information Technology student specialising in Computer Systems Engineering at ISMT College, Butwal, Nepal, affiliated with the University of Sunderland. I turn academic learning into practical software and technology projects.',
+    'My project work spans web, desktop, mobile, database-backed and embedded applications. I have worked with C#, Python, PHP, JavaScript, TypeScript, React, Flutter, SQL, MySQL, PostgreSQL and related tools. I also bring three years of customer-facing professional experience, strengthening my communication, teamwork and problem-solving skills. I am looking to contribute to a development team in Nepal or remotely while continuing to grow through real-world engineering work.'
   ],
   education: [
     { period: '2025 — Present', qualification: 'BSc (Hons) Information Technology — Computer Systems Engineering', institution: 'ISMT College, Butwal, Nepal · University of Sunderland', note: 'Expected graduation: 2028' },
-    { period: '2021', qualification: '+2 Computer Science', institution: 'New Horizon College, Drivertole, Butwal' }
+    { period: '2019 — 2021', qualification: '+2 Computer Science', institution: 'New Horizon College, Butwal, Nepal' }
   ],
   skills: [
-    { category: 'Languages', items: ['JavaScript', 'TypeScript', 'Java', 'Dart', 'SQL', 'C#', 'Python', 'PHP', 'Ruby (Learning)'] },
-    { category: 'Development & AI', items: ['React', 'Next.js', 'Flutter', 'Web Development', 'Mobile App Development', 'AI & Machine Learning with Python'] },
-    { category: 'Networking & Security', items: ['Networking Fundamentals', 'Burp Suite'] },
-    { category: 'Design', items: ['Figma', 'Canva', 'UI/UX Design'] },
-    { category: 'Tools', items: ['Git', 'GitHub', 'Linux'] },
-    { category: 'Databases', items: ['PostgreSQL', 'MongoDB (Learning)'] }
+    { category: 'Programming', items: ['C', 'C#', 'Python', 'JavaScript', 'TypeScript', 'PHP', 'Java', 'Dart', 'SQL', 'Ruby (Learning)'] },
+    { category: 'Web & Application Development', items: ['HTML5', 'CSS3', 'Bootstrap', 'React', 'Next.js', 'Vite', 'Flutter', 'Windows Forms', 'FastAPI'] },
+    { category: 'Databases & Data Access', items: ['MySQL', 'PostgreSQL', 'SQL Server', 'SQLite', 'Supabase', 'SQLAlchemy', 'ADO.NET', 'MongoDB (Learning)'] },
+    { category: 'Networking & Security', items: ['Networking Fundamentals', 'Troubleshooting', 'Burp Suite', 'Cybersecurity Awareness'] },
+    { category: 'Tools & Platforms', items: ['Git', 'GitHub', 'Linux', 'Visual Studio', 'VS Code', 'XAMPP', 'Render'] },
+    { category: 'Design & Additional Study', items: ['Figma', 'UI/UX Design', 'Canva', 'Graphic Design', 'AI & Machine Learning with Python', 'DevOps & Agile (Coursework)'] }
   ],
   focus: 'I’m open to teamwork or hire. I’m looking to contribute to real projects, collaborate with a team and keep improving through practical experience.'
 };
