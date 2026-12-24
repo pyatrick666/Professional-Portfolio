@@ -32,7 +32,7 @@ const fallbackAbout: AboutContent = {
     { category: 'Tools', items: ['Git', 'GitHub', 'Linux'] },
     { category: 'Databases', items: ['PostgreSQL', 'MongoDB (Learning)'] }
   ],
-  focus: 'I’m open for hire or internship. I’m looking to contribute to real projects, collaborate with a team and keep improving through practical experience.'
+  focus: 'I’m open to teamwork or hire. I’m looking to contribute to real projects, collaborate with a team and keep improving through practical experience.'
 };
 
 export default function AboutPage() {
