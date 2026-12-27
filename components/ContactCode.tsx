@@ -33,16 +33,20 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
           <p className={styles.line} key={index}>
             &nbsp;&nbsp;&nbsp;{item.social}:{' '}
             <a
-              href={isEmail ? mailtoHref : item.href}
-              target={isEmail ? undefined : '_blank'}
-              rel={isEmail ? undefined : 'noopener noreferrer'}
+              href={isEmail ? gmailWebHref : item.href}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={
                 isEmail
                   ? (event) => {
-                      event.preventDefault();
                       const ua = window.navigator.userAgent;
                       const isIOS = /iPhone|iPad|iPod/i.test(ua);
                       const isAndroid = /Android/i.test(ua);
+
+                      // Desktop uses the normal Gmail compose link in a new tab.
+                      // Only intercept mobile clicks to hand off to the Gmail app.
+                      if (!isIOS && !isAndroid) return;
+                      event.preventDefault();
 
                       if (isIOS || isAndroid) {
                         // Keep the fallback timer immutable so ESLint's prefer-const rule passes.
@@ -72,8 +76,6 @@ const ContactCode = ({ items = contactItems }: { items?: ContactSocial[] }) => {
                         document.addEventListener('visibilitychange', onVisibilityChange);
                         window.addEventListener('pagehide', onPageHide);
                         window.location.href = isIOS ? gmailIosHref : gmailAndroidHref;
-                      } else {
-                        window.open(gmailWebHref, '_blank', 'noopener,noreferrer');
                       }
                     }
                   : undefined
