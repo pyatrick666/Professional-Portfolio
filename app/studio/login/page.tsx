@@ -75,7 +75,7 @@ export default function StudioLoginPage() {
     if (!supabase) { setError('Studio authentication is not configured.'); return; }
     setBusy(true); setError(''); setNotice('');
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(ADMIN_EMAIL, {
-      redirectTo: window.location.origin + '/studio/login',
+      redirectTo: 'https://pratikpoudel.info.np/studio/login',
     });
     setNotice(resetError
       ? 'We could not send the recovery email right now. Please try again later.'
