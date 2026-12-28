@@ -1119,3 +1119,25 @@
 
 .forgotPassword{justify-self:start!important;padding:0!important;border:0!important;background:transparent!important;color:var(--accent-color)!important;font-size:11px!important;font-weight:500!important;text-decoration:underline;text-underline-offset:3px}
 .forgotPassword:hover{color:var(--text-color)!important}
+
+
+/* Keep the blinking block attached to the live text, so it advances per character. */
+.loginPage .terminalTyping{
+  display:inline-block;
+  white-space:pre;
+  clip-path:none;
+  animation:none!important;
+}
+.loginPage .terminalTyping::after{
+  content:"";
+  display:inline-block;
+  width:.62em;
+  height:1em;
+  margin-left:.12em;
+  vertical-align:-.12em;
+  background:#75beef;
+  animation:studioTerminalBlink .9s steps(2,start) infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .loginPage .terminalTyping::after{animation:none}
+}
