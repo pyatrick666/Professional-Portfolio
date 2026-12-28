@@ -1116,3 +1116,6 @@
   clip-path:none;
   animation:none!important;
 }
+
+.forgotPassword{justify-self:start!important;padding:0!important;border:0!important;background:transparent!important;color:var(--accent-color)!important;font-size:11px!important;font-weight:500!important;text-decoration:underline;text-underline-offset:3px}
+.forgotPassword:hover{color:var(--text-color)!important}
