@@ -108,7 +108,6 @@ export default function StudioLoginPage() {
       <section className={styles.loginCard} aria-label="Studio sign in">
         <p className={styles.loginKicker} aria-label={WORKSPACE_LABEL}>
           <span className={styles.terminalTyping} aria-hidden="true">{typedWorkspaceLabel}</span>
-          <span className={styles.terminalCursor} aria-hidden="true" />
         </p>
         <h1>{recoveryMode ? 'Reset password' : 'Sign in'}<span className={styles.loginPrompt}>_</span></h1>
         <p className={styles.loginIntro}>{recoveryMode ? 'Choose a new password for your administrator account.' : 'Enter your administrator credentials to continue.'}</p>
