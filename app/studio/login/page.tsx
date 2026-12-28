@@ -22,18 +22,13 @@ export default function StudioLoginPage() {
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduceMotion.matches) {
-      setTypedWorkspaceLabel(WORKSPACE_LABEL);
-    } else {
-      let characterIndex = 0;
-      const typingInterval = window.setInterval(() => {
-        characterIndex += 1;
-        setTypedWorkspaceLabel(WORKSPACE_LABEL.slice(0, characterIndex));
-        if (characterIndex >= WORKSPACE_LABEL.length) window.clearInterval(typingInterval);
-      }, 75);
-      return () => window.clearInterval(typingInterval);
-    }
+    let characterIndex = 0;
+    const typingInterval = window.setInterval(() => {
+      characterIndex += 1;
+      setTypedWorkspaceLabel(WORKSPACE_LABEL.slice(0, characterIndex));
+      if (characterIndex >= WORKSPACE_LABEL.length) window.clearInterval(typingInterval);
+    }, 75);
+    return () => window.clearInterval(typingInterval);
   }, []);
 
   useEffect(() => {
