@@ -1108,3 +1108,11 @@
   .loginPage .loginCard{padding:26px 20px}
   .loginPage .loginEditorStatus{margin:24px -20px -26px}
 }
+
+
+/* The login kicker is typed in React so the cursor follows each character. */
+.loginPage .terminalTyping{
+  display:inline;
+  clip-path:none;
+  animation:none!important;
+}
