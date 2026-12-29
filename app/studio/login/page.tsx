@@ -20,6 +20,14 @@ export default function StudioLoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const passwordRequirements = [
+    { label: 'At least 8 characters', met: newPassword.length >= 8 },
+    { label: 'One lowercase letter', met: /[a-z]/.test(newPassword) },
+    { label: 'One uppercase letter', met: /[A-Z]/.test(newPassword) },
+    { label: 'One number', met: /[0-9]/.test(newPassword) },
+    { label: 'One special character', met: /[^A-Za-z0-9]/.test(newPassword) },
+  ];
+  const isNewPasswordValid = passwordRequirements.every((requirement) => requirement.met);
 
   useEffect(() => {
     let characterIndex = 0;
@@ -87,11 +95,17 @@ export default function StudioLoginPage() {
     event.preventDefault();
     const supabase = getSupabaseBrowserClient();
     if (!supabase) { setError('Studio authentication is not configured.'); return; }
-    if (newPassword.length < 8) { setError('Use at least 8 characters for your new password.'); return; }
+    if (!isNewPasswordValid) {
+      setError('Your password must meet all five requirements shown below.');
+      return;
+    }
     setBusy(true); setError(''); setNotice('');
     const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
     if (updateError) {
-      setError('The password could not be updated. Request a fresh recovery link and try again.');
+      const message = updateError.message.toLowerCase();
+      setError(message.includes('password')
+        ? 'Supabase rejected this password. Check that it meets every requirement below.'
+        : 'Your recovery session may have expired or become invalid. Request a fresh recovery link and open the newest email.');
       setBusy(false);
       return;
     }
@@ -115,8 +129,15 @@ export default function StudioLoginPage() {
         {recoveryMode ? (
           <form onSubmit={saveNewPassword} className={styles.form}>
             <label>New password
-              <input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} autoComplete="new-password" minLength={8} required />
+              <input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} autoComplete="new-password" minLength={8} required aria-describedby="password-requirements" />
             </label>
+            <ul id="password-requirements" className={styles.passwordRequirements} aria-live="polite">
+              {passwordRequirements.map((requirement) => (
+                <li key={requirement.label} className={requirement.met ? styles.passwordRequirementMet : ''}>
+                  <span aria-hidden="true">{requirement.met ? '✓' : '○'}</span> {requirement.label}
+                </li>
+              ))}
+            </ul>
             {error && <p className={styles.error} role="alert">{error}</p>}
             {notice && <p className={styles.notice} role="status">{notice}</p>}
             <button disabled={busy}>{busy ? 'Updating password…' : 'Update password'}</button>
