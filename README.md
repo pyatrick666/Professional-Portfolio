@@ -34,16 +34,6 @@ I'm open to junior software development opportunities, collaboration and suitabl
 | Design & additional study | Figma, UI/UX, Canva, AI and machine learning with Python, DevOps and Agile coursework |
 | Currently learning | Ruby programming and MongoDB |
 
-## Selected projects
-
-- **SajiloBillss:** React, TypeScript, FastAPI, Python, SQLAlchemy and PostgreSQL business-invoicing MVP.
-- **Hotel Information & Table Booking System:** React, TypeScript, Supabase and PostgreSQL booking-request application.
-- **CarRentalApp:** C# Windows Forms, ADO.NET and SQL Server desktop application.
-- **Cit-E Cycling Web Portal:** PHP, MySQL, HTML, CSS and Bootstrap coursework project.
-- **Warehouse Cyber Awareness 360°:** HTML, CSS, JavaScript and A-Frame interactive learning prototype.
-- **Raspberry Pi Pico:** MicroPython, RP2040 PIO and DHT22 sensor integration.
-- **ChessMate:** Flutter and Dart mobile chess project.
-- **Account Registration System:** C#, OOP and local file I/O learning project.
 
 ## Highlights
 
