@@ -20,12 +20,13 @@ export default function StudioLoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const allowedSpecialCharacters = "!@#$%^&*()_+-=[]{};':\"|<>?,./\`~";
   const passwordRequirements = [
-    { label: 'At least 8 characters', met: newPassword.length >= 8 },
+    { label: 'At least 8 characters', met: [...newPassword].length >= 8 },
     { label: 'One lowercase letter', met: /[a-z]/.test(newPassword) },
     { label: 'One uppercase letter', met: /[A-Z]/.test(newPassword) },
     { label: 'One number', met: /[0-9]/.test(newPassword) },
-    { label: 'One special character', met: /[^A-Za-z0-9]/.test(newPassword) },
+    { label: 'One allowed symbol', met: [...allowedSpecialCharacters].some((character) => newPassword.includes(character)) },
   ];
   const isNewPasswordValid = passwordRequirements.every((requirement) => requirement.met);
 
@@ -99,7 +100,7 @@ export default function StudioLoginPage() {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) { setError('Studio authentication is not configured.'); return; }
     if (!isNewPasswordValid) {
-      setError('Your password must meet all five requirements shown below.');
+      setError('Your password must meet all five requirements shown below. Use an allowed symbol such as !, @, # or $.');
       return;
     }
     setBusy(true); setError(''); setNotice('');
