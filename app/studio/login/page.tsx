@@ -85,8 +85,11 @@ export default function StudioLoginPage() {
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(ADMIN_EMAIL, {
       redirectTo: 'https://pratikpoudel.info.np/studio/login',
     });
+    const resetMessage = resetError?.message.toLowerCase() ?? '';
     setNotice(resetError
-      ? 'We could not send the recovery email right now. Please try again later.'
+      ? (resetError.status === 429 || resetMessage.includes('email rate limit')
+        ? 'Supabase has temporarily blocked recovery emails because its built-in sending limit has been reached. Wait for the limit to reset, or configure custom SMTP in Supabase to restore reliable delivery.'
+        : 'We could not send the recovery email. Check the Supabase Auth email settings and try again later.')
       : 'If the registered administrator mailbox is reachable, a password recovery link has been sent.');
     setBusy(false);
   };
