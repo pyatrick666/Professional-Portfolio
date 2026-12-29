@@ -1141,3 +1141,25 @@
 @media(prefers-reduced-motion:reduce){
   .loginPage .terminalTyping::after{animation:none}
 }
+
+
+/* Clear, live feedback for Supabase password policy during recovery. */
+.loginPage .passwordRequirements{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px 12px;
+  margin:-8px 0 0;
+  padding:11px 12px;
+  border:1px solid #3c3c3c;
+  background:#1e1e1e;
+  color:#858585;
+  list-style:none;
+  font:10px/1.5 var(--font-mono);
+}
+.loginPage .passwordRequirements li{display:flex;align-items:center;gap:7px}
+.loginPage .passwordRequirements li span{color:#858585}
+.loginPage .passwordRequirements .passwordRequirementMet,
+.loginPage .passwordRequirements .passwordRequirementMet span{color:#6a9955}
+@media(max-width:420px){
+  .loginPage .passwordRequirements{grid-template-columns:1fr}
+}
